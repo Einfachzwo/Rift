@@ -4,6 +4,10 @@
 
 **Drücke F8, um die letzten Sekunden deines Spiels als MP4 zu speichern.** Rift erkennt Spiele unter Windows, puffert das Video im Arbeitsspeicher und speichert deine Clips lokal. Die App ist ein Rust-Prototyp mit Win32, WASAPI, FFmpeg und einer eingebetteten WebView2-Oberfläche.
 
+### [Rift für Windows 11 x64 herunterladen](https://github.com/Einfachzwo/Rift/releases/latest)
+
+Öffne im neuesten Release den Link **Download Rift for Windows 11 x64**. Das Setup lädt einmalig rund 405 MB für Video und Spielaufnahme sowie bei Bedarf Microsoft-Laufzeiten. Für Aufnahme und Updates brauchst du weder ein GitHub-Konto noch eine eigene Installation von OBS. Die Dateien haben keine Windows-Herausgebersignatur. Windows kann beim ersten Start einen unbekannten Herausgeber anzeigen.
+
 [Bedienung](Anleitung.md) · [Prüfprotokoll](TESTS.md) · [Änderungen](Fortschritt.md) · [Drittsoftware](Lizenzen/HINWEISE.md)
 
 | Funktion | Stand in 0.3.1 |
@@ -18,11 +22,11 @@
 
 `main` enthält das Quellprojekt. Der Tag `v0.3.0` markiert den ersten gesicherten Stand. Die Versionsnummer der App stammt aus `Cargo.toml`. Rift 0.3.0 muss einmal von Hand aktualisiert werden. Ab 0.3.1 kann Rift neuere stabile Releases installieren. Commits und Tags allein lösen kein Update aus.
 
-Aufnahmen, Nutzereinstellungen, ausführbare Dateien, DLLs und fertige ZIPs bleiben außerhalb von Git. Die Dateien in `Lizenzen/` dokumentieren die eingesetzten Fremdkomponenten. Für den eigenen Rift-Code wurde keine Veröffentlichungslizenz ausgewählt.
+Aufnahmen, Nutzereinstellungen, ausführbare Dateien, DLLs und fertige ZIPs bleiben außerhalb von Git. Die Dateien in `Lizenzen/` dokumentieren die eingesetzten Fremdkomponenten. Für den eigenen Rift-Code wurde keine Veröffentlichungslizenz ausgewählt. Die [Bauanleitung für das Setup](installer/README.md) und der [Ablauf für öffentliche Releases](release/README.md) sind Teil des Projekts.
 
 ## Quellstand auschecken
 
-Mit einem für das Repository freigeschalteten GitHub-Konto in einem neuen Arbeitsordner ausführen. Die Unterordner entsprechen der vom Packskript erwarteten Struktur.
+In einem neuen Arbeitsordner ausführen. Die Unterordner entsprechen der vom Packskript erwarteten Struktur.
 
 ```powershell
 git clone https://github.com/Einfachzwo/Rift.git outputs/Quellcode
@@ -51,14 +55,14 @@ cargo test --locked --release replay_pipeline -- --ignored --nocapture
 cargo test --locked --release size_test_1080p30_nvenc -- --ignored --nocapture
 ```
 
-- Die Anwendung liegt anschließend unter `target\release\rift.exe`. Für die integrierte Aufnahme kopierst du den geprüften Ordner `capture` einer passenden privaten Version neben die EXE oder erzeugst ihn wie unten beschrieben. Mit `--check-runtime` lassen sich Prüfsummen, DLL-Ladepfad, Version und benötigte Exporte vorab ohne Spiel und ohne Aufnahme prüfen. Exitcode 0 bedeutet Erfolg.
+- Die Anwendung liegt anschließend unter `target\release\rift.exe`. Für die integrierte Aufnahme kopierst du den geprüften Ordner `capture` einer passenden Installation neben die EXE oder erzeugst ihn wie unten beschrieben. Mit `--check-runtime` lassen sich Prüfsummen, DLL-Ladepfad, Version und benötigte Exporte vorab ohne Spiel und ohne Aufnahme prüfen. Exitcode 0 bedeutet Erfolg.
 - `--verify-ui` verwendet Testbilder ohne Bildschirm- oder Mikrofonaufnahme und ein separates Profil in `qa` neben der EXE. Der Test öffnet die Oberfläche, sendet eine WM_HOTKEY-Testnachricht ausschließlich an sein eigenes Fenster, erzeugt MP4s, verifiziert Wiedergabe und Export, entlädt WebView2 und stellt das Fenster wieder her. Ergebnisse stehen in `qa\ui.json`. Bei einem zweiten Start prüft er das Überspringen der Ersteinrichtung. Mit `--verify-small` öffnet der Test das kleinste erlaubte Fenster mit 810 × 580. Der Zusatz `--isolated-keys` lässt die globalen Tasten einer laufenden Instanz unberührt und prüft nur den Nachrichtenpfad.
 - Für den zusätzlichen Mehrspurtest eine mit `replay_pipeline` erzeugte MP4 mit vier Audiostreams unter ihrem Originalnamen in `qa\Clips` ablegen. Der Test schreibt seine Daten unter `../../work/pipeline-<PID>` relativ zum Cargo-Projekt.
 - `--verify-game <PID>` ist ein Integrationstest für ein separates synthetisches Fenster mit dem Namen `RiftProbeGame.exe` im selben Verzeichnis wie die getestete Rift-EXE. Der Test belegt keine globalen Tasten. Er begrenzt die Erkennung auf genau diese PID und diesen EXE-Namen und löst zwei Speicherereignisse aus. Mit `--probe-audio` wird nur der zugehörige Prozess aufgenommen. Der Test schreibt unter `qa` und beendet sich nach dem Schließen des Testfensters oder nach 18 Sekunden.
 - `--verify-motion <PID> <Sekunden>` prüft die direkte OBS-Quelle bei fokussiertem Geometry Dash im Vollbild für 1 bis 30 Sekunden. Keine Monitoraufnahme und keine Tonaufnahme. Rift dekodiert einen Snapshot aus dem H.264-Puffer im Arbeitsspeicher und schreibt nur Messwerte nach stderr. Exitcode 0 erfordert vollständige Dekodierung, mindestens 90 % nichtschwarze Bilder, Bewegung in mindestens 90 % der ganzen Sekunden und höchstens eine Sekunde ohne Änderung. Nach Abschluss des Puffers hat die Dekodierung ein eigenes Zeitlimit von 25 Sekunden. Mit `RIFT_CAPTURE_DIAGNOSTICS=1` werden zusätzlich Quellbild- und Encoderstatistiken ausgegeben.
 - `--bench-tray` legt in `qa\tray.txt` die Zeiten in Mikrosekunden ab. Der erste Wert beginnt in `main`, der zweite bei der vom Betriebssystem gemeldeten Prozesserstellung. Beide enden nach Einrichtung von Fenster, Tray und Registrierung des Umschalt-Hotkeys. Es folgt der Status von Hotkey und Prozessgruppe. Die Anwendung beendet sich direkt danach. Vor der Messung laufende Instanzen schließen.
 
-## Private Paketstruktur
+## Lokale Paketstruktur
 
 Rift findet die Aufnahmebibliotheken ausschließlich relativ zu `Rift.exe`. Der Aufnahmehelfer prüft vor dem Laden den Verzeichnisinhalt anhand der einkompilierten `capture.sha256`. Ein vorhandenes OBS Studio ersetzt keine fehlenden Dateien. Das Modul erhält ein separates Cacheverzeichnis unter `%LOCALAPPDATA%\RiftReplay\CaptureCache`. Es sind keine Vulkan-Manifeste, OBS-Profile oder OBS-Oberflächen enthalten.
 
@@ -77,7 +81,7 @@ Mit `./Pack-Rift.ps1 -Variant Both` packt PowerShell 7 x64 die vorbereiteten Dat
 
 ## Signierte Updates über GitHub
 
-Im privaten Repository braucht jeder Tester ein Konto mit Lesezugriff auf `Einfachzwo/Rift` und eine eigene [GitHub-CLI-Anmeldung](https://cli.github.com/manual/gh_auth_login) für github.com. Rift nutzt `gh api` mit der vorhandenen Anmeldung. Die App fordert keinen Token an und speichert keinen in ihren Einstellungen. Unterstützt sind die Standardinstallation in `%ProgramFiles%\GitHub CLI` und die per SHA-256 geprüfte portable CLI 2.108.0 x64 unter `bin\gh.exe` oder im lokalen Entwicklungsordner `..\work\gh-rift\gh.exe`, jeweils relativ zur EXE. Die ZIPs enthalten keine GitHub CLI. Für öffentliche Releases unterstützt Rift auch den anonymen Abruf über das Windows-eigene `curl.exe`.
+Das öffentliche Repository erlaubt Updates ohne Anmeldung. Das Setup installiert keine GitHub CLI. Rift verwendet das Windows-eigene `curl.exe` für den anonymen Abruf. Bei einer unterstützten vorhandenen GitHub CLI kann Rift auch `gh api` nutzen. Die App fordert keinen Token an und speichert keinen in ihren Einstellungen.
 
 Rift fragt das [neueste stabile Release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) ab. Sind keine Releases verfügbar, prüft es den Lesezugriff mit einer Abfrage der Release-Liste. Bei einer neueren Version erwartet Rift genau passende [Release-Dateien](https://docs.github.com/en/rest/releases/assets#get-a-release-asset). Die einzige zulässige Quelle ist das fest eingetragene Repository. Der Updateweg überträgt keine Aufnahmen, Spielnamen oder Profile.
 
@@ -94,7 +98,7 @@ $test = Start-Process ./target/release/rift.exe -ArgumentList @('--verify-update
 if ($test.ExitCode -ne 0) { throw 'Signaturprüfung fehlgeschlagen' }
 ```
 
-3. Für eine spätere Freigabe müssen `Rift-X.Y.Z-windows-x64.exe` und `Rift-X.Y.Z-windows-x64.json` gemeinsam am Release `vX.Y.Z` hängen. Erst beide Dateien an den Entwurf anhängen, danach das getestete Release als neueste stabile Version veröffentlichen. Der Vorgang oben veröffentlicht nichts. Die normalen Portable- und Compact-Archive dienen weiterhin der Erstinstallation.
+3. Für eine Freigabe müssen `Rift-X.Y.Z-windows-x64.exe` und `Rift-X.Y.Z-windows-x64.json` gemeinsam am Release `vX.Y.Z` hängen. Die obigen Befehle veröffentlichen nichts. Das vollständige [Release-Verfahren](release/README.md) erstellt zusätzlich den Download für die Erstinstallation, einen Prüfbericht und signierte Prüfsummen.
 
 Der Prüfschlüssel steht in `update-public.hex`. Der Signierschlüssel bleibt nicht exportierbar im Windows-Benutzerkonto. Das Skript nutzt Windows CNG und ECDSA P-256 mit SHA-256. Die Signatur bindet Repository, Plattform, Version, Länge, EXE-Hash und den Hash von `capture.sha256`. Die Signatur gilt für den Rift-Updater. Windows erhält dadurch keine Authenticode-Signatur. `-InitializeKey` ist einzig für das erstmalige Einrichten einer Vertrauenskette ohne vorhandene Schlüsseldatei gedacht. Geht das ursprüngliche Windows-Profil verloren, erfordert ein Wechsel des Prüfschlüssels eine manuell verteilte vertrauenswürdige Version.
 

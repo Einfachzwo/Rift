@@ -1,0 +1,37 @@
+Rift  |  Windows 11 x64
+=======================
+
+Deutsch
+
+Starte Rift, richte deine Tonspuren ein und öffne ein Spiel. Drücke F8, um die
+letzten Sekunden als MP4 zu speichern. Über „Ordner öffnen“ findest du die Clips
+neben Rift.exe. Ältere Clips aus einer portablen Version bleiben am bisherigen Ort.
+
+Für automatische Updates brauchst du kein GitHub-Konto. Die Suche läuft im
+Leerlauf. Du kannst sie unter Einstellungen → Updates anpassen. Wenn ein Update
+bereit ist, klicke mit der rechten Maustaste auf Rift im Infobereich und wähle
+„Beenden“. Beim nächsten Start läuft die neue Version. Beim Deinstallieren bleiben
+Clips und Einstellungen erhalten. Mehr dazu in der Anleitung.md neben Rift.exe.
+
+English
+
+Open Rift, set up your audio tracks and start a game. Press F8 to save the last
+few seconds as an MP4. Use “Open folder” to find your clips next to Rift.exe.
+Clips from a previous portable copy stay in their original folder.
+
+Automatic updates work without a GitHub account. Rift checks while idle. You can
+change this under Settings → Updates. When an update is ready, right-click Rift
+in the system tray and quit the app. The next launch uses the new version.
+Uninstalling keeps your clips and settings.
+
+Components
+
+First-time setup downloads about 405 MB from the OBS Studio and Gyan FFmpeg
+releases. It installs Microsoft Edge WebView2 and Visual C++ x64 if needed.
+See Lizenzen for third-party notices and source links.
+
+Inno Setup by Jordan Russell and Martijn Laan (https://jrsoftware.org/).
+Archive extraction uses parts of 7-Zip by Igor Pavlov (https://www.7-zip.org/).
+https://github.com/jrsoftware/issrc/tree/is-7_1_1
+
+https://github.com/Einfachzwo/Rift/releases/latest

@@ -1,6 +1,10 @@
 # Rift 0.3.1 für Windows
 
-**OBS Studio muss weder installiert sein noch laufen.** Beide Pakete enthalten die Spielaufnahme für Geometry Dash. Entpacke die ganze ZIP in einen beschreibbaren Ordner, bevor du `Rift.exe` öffnest. Lass den Ordner `capture` neben der EXE.
+**[Rift für Windows 11 x64 herunterladen](https://github.com/Einfachzwo/Rift/releases/latest)** und im neuesten Release das Setup öffnen. Du brauchst weder ein GitHub-Konto noch eine eigene Installation von OBS Studio. Das Setup lädt beim ersten Mal rund 405 MB für Video und Spielaufnahme. Halte mindestens 3 GB für die Installation frei. Wenn Microsoft Edge WebView2 oder Visual C++ x64 fehlt, lädt das Setup die benötigte Komponente zusätzlich.
+
+Das Setup installiert Rift für dein Windows-Konto unter `%LOCALAPPDATA%\Programs\Rift`. Das Programm und der Installer haben keine Windows-Herausgebersignatur. Windows kann beim Start einen unbekannten Herausgeber anzeigen. Die Prüfsummen und die Signatur für die Updates findest du im Release.
+
+Wenn du bereits eine lokale ZIP-Version verwendest, entpacke die ganze ZIP in einen beschreibbaren Ordner, bevor du `Rift.exe` öffnest. Lass den Ordner `capture` neben der EXE.
 
 | Paket | Enthalten | Voraussetzung |
 | --- | --- | --- |
@@ -17,7 +21,7 @@ Bei eingeschalteter Automatik prüft Rift frühestens 15 Sekunden nach dem Start
 
 Zum Installieren **Rift im Infobereich rechts anklicken → Beenden**. Das Schließen des Fensters allein lässt Rift je nach Einstellung weiterlaufen. Die neue Version ist beim nächsten Start aktiv. Clips und Einstellungen bleiben erhalten. Im Rift-Ordner liegt danach die vorige Programmversion als `Rift-X.Y.Z.bak`.
 
-Solange das Projekt privat ist, brauchst du Zugriff auf das Repo und eine eigene Anmeldung bei GitHub CLI. „Noch kein Release“ bedeutet, dass es bisher keine veröffentlichte stabile Version gibt. Die Aufnahme funktioniert auch ohne GitHub. Bei einem Wechsel der Aufnahmebibliotheken brauchst du einmal das vollständige neue Paket.
+Ab 0.3.1 findet Rift neue stabile Releases ohne GitHub-Anmeldung. Für 0.3.0 musst du einmal das Setup von Hand starten. Beende vorher die alte Version im Infobereich. Wenn sich die Aufnahmebibliotheken ändern, brauchst du erneut das vollständige Setup. Das Deinstallieren über Windows lässt deine Clips und Einstellungen bestehen.
 
 ## In drei Schritten zum ersten Clip
 
@@ -121,7 +125,7 @@ Mit mehreren aktiven Quellen enthält das Original auf Wunsch bis zu vier Spuren
 ## Technik
 
 - Bei Portable liegen `ffmpeg.exe` und `ffprobe.exe` in `bin`. Compact findet geeignete Tools neben der EXE, unter `bin`, im PATH und am Standardort von Gyan-FFmpeg aus WinGet. FFmpeg muss `gfxcapture` und `ddagrab` unterstützen.
-- Die Pakete sind lokale Testversionen. Herkunft und Lizenztexte der eingebundenen Komponenten stehen unter [Lizenzen](Lizenzen/HINWEISE.md).
+- Rift ist ein Prototyp. Herkunft und Lizenztexte der verwendeten Komponenten stehen unter [Lizenzen](Lizenzen/HINWEISE.md).
 - Die EXE muss neben sich den Ordner `Clips` anlegen können. Einstellungen liegen unter `%LOCALAPPDATA%\RiftReplay\settings.json`. `Clips\.rift` enthält Vorschaubilder, Titel, Spielzuordnungen, Papierkorbstatus und Favoriten. Beim Speichern werden temporäre Audiodateien angelegt und bei normalem Abschluss entfernt. Rift lädt keine Clips hoch. Andere Programme können synchronisierte Ordner weiterhin übertragen.
 - Die Windows-Aufnahme verwendet Windows Graphics Capture oder DXGI Desktop Duplication. FFmpeg kodiert das Bild als H.264. Die voreingestellte Bitrate wird automatisch bestimmt.
 - `Rift.exe --tray` startet nach der Einrichtung im Infobereich. `Rift.exe --demo` verwendet ein bewegtes Testbild ohne echte Bildschirm- oder Audioaufnahme. `--arm` ist der alte ausdrückliche Startbefehl für die **gesamte Bildschirmaufnahme**. Für automatisches Game-Clipping ist er nicht nötig.

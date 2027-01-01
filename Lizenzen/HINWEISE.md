@@ -1,8 +1,12 @@
 # Drittsoftware für die Aufnahme in Rift
 
-Diese Sammlung dokumentiert die privaten Windows-x64-Pakete **Compact** und **Portable**. Sie legt für den eigenen Rift-Quellcode keine Lizenz fest. Die Originaltexte der jeweiligen Projekte liegen in den genannten Unterordnern.
+Diese Sammlung dokumentiert die Windows-x64-Komponenten des Web-Installers und der lokalen Testpakete **Compact** und **Portable**. Sie legt für den eigenen Rift-Quellcode keine Lizenz fest. Die Originaltexte der jeweiligen Projekte liegen in den genannten Unterordnern.
 
-## OBS-Aufnahme in beiden Paketen
+## Web-Installer
+
+Das Setup enthält Rift, die Anleitung und Lizenztexte. Es bezieht die Archive direkt aus den Veröffentlichungen von [OBS Studio 33.0.3](https://github.com/obsproject/obs-studio/releases/tag/33.0.3) und [Gyan FFmpeg 9.0.2](https://github.com/GyanD/codexffmpeg/releases/tag/9.0.2). Die Dateiauswahl entspricht den unten genannten Komponenten von Portable. Das Setup ergänzt bei Bedarf Microsoft Edge WebView2 und Visual C++ x64 von Microsoft. Das installierte Verzeichnis enthält außerdem `Rust.txt` mit Hinweisen zu den Rust-Abhängigkeiten. Das Setup verwendet [Inno Setup](https://jrsoftware.org/) mit Archivunterstützung durch [7-Zip](https://www.7-zip.org/).
+
+## OBS-Aufnahme
 
 | Bestandteil | Herkunft und Lizenzunterlagen |
 |---|---|
@@ -13,7 +17,7 @@ Diese Sammlung dokumentiert die privaten Windows-x64-Pakete **Compact** und **Po
 
 Die [OBS-Baukonfiguration](https://github.com/obsproject/obs-studio/blob/33.0.3/CMakePresets.json) verweist auf [obs-deps 2026-10-23](https://github.com/obsproject/obs-deps/tree/2026-10-23). Der Ordner `obs-deps` enthält eine Auswahl der [Originalhinweise](https://github.com/obsproject/obs-deps/tree/2026-10-23/licenses), unter anderem zu AOM, LAME, Ogg, Opus, Theora, Vorbis, VPX und SVT-AV1. Das Vorhandensein eines Hinweises bedeutet nicht zwingend, dass das betreffende Modul mitgeliefert wird.
 
-## Zusätzliche Programme in Portable
+## Zusätzliche Programme im Setup und in Portable
 
 Portable enthält außerdem `ffmpeg.exe` und `ffprobe.exe` aus [Gyans Windows-x64-Build](https://www.gyan.dev/ffmpeg/builds/) **9.0.2-full_build-www.gyan.dev**. Das Originalpaket nennt [FFmpeg-Commit 946fcce07b](https://github.com/FFmpeg/FFmpeg/commit/946fcce07b) und GPL v3. `FFmpeg-CLI/LICENSE` und `FFmpeg-CLI/README.txt` enthalten die Originalunterlagen einschließlich der Konfiguration. Compact enthält diese Programme nicht. Die oben beschriebenen OBS-DLLs bleiben davon unabhängig.
 

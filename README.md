@@ -1,5 +1,7 @@
 # Rift
 
+> **Rift enthält KI-generierten Code von OpenAI Codex.**
+
 **Drücke F8, um die letzten Sekunden deines Spiels als MP4 zu speichern.** Rift erkennt Spiele unter Windows, puffert das Video im Arbeitsspeicher und speichert deine Clips lokal. Die App ist ein Rust-Prototyp mit Win32, WASAPI, FFmpeg und einer eingebetteten WebView2-Oberfläche.
 
 [Bedienung](Anleitung.md) · [Prüfprotokoll](TESTS.md) · [Änderungen](Fortschritt.md) · [Drittsoftware](Lizenzen/HINWEISE.md)

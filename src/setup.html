@@ -1,0 +1,121 @@
+<style>
+body:not(.ready){visibility:hidden}
+#welcome{width:min(810px,95vw);max-width:95vw;max-height:96vh;overflow:auto;background:#171821;padding:0;border:1px solid #393944;border-radius:20px;box-shadow:0 24px 105px #000b}
+#welcome::backdrop{background:#08090dce;backdrop-filter:blur(15px)}
+#welcome .setup-grid{display:grid;grid-template-columns:37% 1fr}
+#scene{position:relative;overflow:hidden;background:#151729;display:flex;flex-direction:column;justify-content:space-between;padding:29px 27px;isolation:isolate}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+#scene:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0d101acd,transparent 37%,transparent 54%,#121524 89%);z-index:-1}
+#scene .brand{align-self:flex-start;letter-spacing:-1.3px}.privacy{font-size:13px;color:#c3c4d2}
+.privacy h3{margin:0 0 7px;letter-spacing:-.4px;font-size:17px;color:white}
+.privacy .mark{display:flex;gap:7px;align-items:center;color:var(--accent);font-weight:680;letter-spacing:1px;text-transform:uppercase;font-size:11px;margin-bottom:12px}
+#setupContent{padding:30px 34px 32px;min-width:0}
+#setupContent h2{font-size:29px;letter-spacing:-1.1px;line-height:1.2}
+#setupContent p{margin:6px 0 20px;font-size:13px;color:#b1b2c0}
+.locale{gap:7px;margin-bottom:17px;display:grid;grid-template-columns:1fr 1fr}
+.locale button{justify-content:flex-start;background:#22242b;padding:10px 12px;border:1px solid #363943;color:#dedfe7;gap:11px}
+.locale button span:first-child{color:#989ba9;font-size:11px;letter-spacing:.6px}
+.locale .selected{background:#31294e;color:var(--accent);border-color:#977ffc}
+.locale .selected span:first-child{color:inherit}.locale button:after{content:'';margin-left:auto;display:block;width:11px;height:11px;border:1.5px solid #666974;border-radius:50%}
+.locale button.selected:after{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px #31294e}
+.wfields{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px}
+.wfields label{color:#c6c7d1;font-size:12px;font-weight:550;min-width:0}
+.wfields select{display:block;color:white;width:100%;margin-top:5px;min-height:36px}
+#wAudio{margin:20px 0 18px;padding:12px 0 0;gap:17px;border-top:1px solid var(--line);font-size:13px;font-weight:570}
+#wAudio label{justify-content:space-between;flex:1}
+#setupSave{padding:12px 20px;flex:1}
+#setupError{font-size:12px;color:#ffaea1;margin-bottom:11px}
+#setupNote{font-size:12px;color:var(--muted);margin:0 0 17px}
+@media(max-height:650px){#setupContent{padding:22px 26px}#setupContent p{margin-bottom:13px}.wfields{gap:8px 13px}#wAudio{margin:15px 0}#setupNote{margin-bottom:12px}}
+</style>
+<dialog id="welcome" translate="no" aria-labelledby="wTitle">
+<div class="setup-grid">
+<aside id="scene">
+<canvas id="portrait" width="640" height="1120"></canvas>
+<div class="brand" id="wBrand"></div>
+<div class="privacy"><div class="mark"><span style="height:6px;width:6px;border-radius:50%;background:currentColor"></span><span id="wLocal"></span></div><h3 id="wPrivacy"></h3><div id="wDescription"></div></div>
+</aside>
+<div id="setupContent">
+<h2 id="wTitle"></h2>
+<p id="wIntro"></p>
+<div class="locale"><button id="de" lang="de"><span>DE</span>Deutsch</button><button id="en" lang="en"><span>EN</span>English</button></div>
+<div class="wfields">
+<label><span id="wScreen"></span><select id="wDisplay"></select></label>
+<label><span id="wFPS"></span><select id="wRate"><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option></select></label>
+<label><span id="wDuration"></span><select id="wTime"></select></label>
+<label><span id="wShortcut"></span><select id="wKey"></select></label>
+</div>
+<div class="line" id="wAudio">
+<label class="row"><span id="wSys"></span><input id="wDesktop" type="checkbox"></label>
+<label class="row"><span id="wMicLabel"></span><input id="wMic" type="checkbox"></label>
+</div>
+<div id="setupNote"></div>
+<div id="setupError" hidden></div>
+<div class="row"><button id="setupCancel" class="link"></button><button id="setupSave" class="primary"><span id="wFinish"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20M14 6L20 12 14 18"/></svg></button></div>
+</div></div></dialog>
+<script>
+let setupLang='de',setupPending=false;
+const welcome=$('welcome');
+const copyDE={
+ wTitle:'Willkommen bei Rift',wIntro:'Öffne dein Spiel. Ein Tastendruck speichert den Clip.',
+ wLocal:'Lokal auf deinem PC',wPrivacy:'Bereit, sobald du spielst.',wDescription:'Rift puffert dein Spiel automatisch. Im Vollbild kann der Spielmonitor mit sichtbaren Hinweisen und Overlays aufgenommen werden.',
+ wScreen:'Audio',wFPS:'Bildrate',wDuration:'Clip-Länge',wShortcut:'Clip speichern mit',
+ wSys:'Windows-Start',wMicLabel:'Mikrofon',setupNote:'Beim Schließen bleibt Rift im Infobereich aktiv. Rechtsklick auf das Symbol zum Beenden.',
+ setupCancel:'Abbrechen',wFinish:'Einrichtung abschließen'
+};
+const copyEN={
+ wTitle:'Welcome to Rift',wIntro:'Open your game. Save a clip with one key press.',
+ wLocal:'Stored on this PC',wPrivacy:'Ready when you play.',wDescription:'Rift automatically buffers your game. In fullscreen, it may capture the game display including visible notifications and overlays.',
+ wScreen:'Audio',wFPS:'Frame rate',wDuration:'Clip length',wShortcut:'Save clip with',
+ wSys:'Auto-start',wMicLabel:'Microphone',setupNote:'Closing the window keeps Rift in the system tray. Right-click its icon to quit.',
+ setupCancel:'Cancel',wFinish:'Finish setup'
+};
+function locale(lang){
+ setupLang=lang;const en=lang=='en',cfg=statusData.cfg;
+ for(const [id,value] of Object.entries(en?copyEN:copyDE))$(id).textContent=value;
+ for(const key of ['de','en']){
+  $(key).classList.toggle('selected',key==lang);$(key).setAttribute('aria-pressed',String(key==lang))
+ }
+ const selected=$('wDisplay').value||cfg.audio_mode;
+ const labels={game:en?'Game only':'Nur Spiel',discord:en?'Game + Discord':'Spiel + Discord',pc:en?'All PC audio':'Gesamter PC',off:en?'No game audio':'Ohne Spielton'};
+ if(cfg.audio_mode=='custom')labels.custom=en?'Custom apps':'Eigene Apps';
+ opts('wDisplay',Object.keys(labels),key=>labels[key]);
+ $('wDisplay').value=selected;
+ $('wDesktop').title=en?'Launch Rift with Windows':'Rift mit Windows starten';
+  if(cfg.onboarded){$('wTitle').textContent=en?'Clip setup':'Clips einrichten';$('wFinish').textContent=en?'Save settings':'Speichern'}
+}
+function openSetup(){
+ if(statusData.active){toast(document.documentElement.lang=='de'?'Pausiere die Aufnahme vor der Einrichtung.':'Pause capture before setup.',true);return}
+ const cfg=statusData.cfg;
+ $('wBrand').innerHTML=document.querySelector('header .brand').innerHTML;
+ const g=$('portrait').getContext('2d');
+ g.drawImage($('vista'),1460,0,736,636,0,243,640,554);
+ g.drawImage($('vista'),1460,0,736,1,0,0,640,244);
+ g.drawImage($('vista'),1460,632,736,4,0,797,640,323);
+ const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#26233f');sky.addColorStop(.46,'#313262');sky.addColorStop(.7,'#31326200');
+ g.fillStyle=sky;g.fillRect(0,0,640,500);
+ opts('wTime',[15,30,45,60,90,120],n=>n+' s');
+ opts('wKey',[5,6,7,8,9,10,11],n=>'F'+n);
+ $('wDisplay').replaceChildren();$('wTime').value=cfg.seconds;$('wRate').value=cfg.fps;$('wKey').value=cfg.key;
+ $('wDesktop').checked=cfg.login;$('wMic').checked=cfg.mic;
+ show('setupCancel',cfg.onboarded);show('setupError',false);
+ locale(cfg.lang);welcome.showModal()
+}
+$('de').onclick=()=>locale('de');$('en').onclick=()=>locale('en');
+welcome.oncancel=e=>{if(!statusData.cfg.onboarded)e.preventDefault()};
+$('setupCancel').onclick=()=>welcome.close();
+$('setupAgain').onclick=openSetup;
+$('setupSave').onclick=()=>{
+ const cfg={...statusData.cfg,onboarded:true,lang:setupLang,fps:+$('wRate').value,audio_mode:$('wDisplay').value,login:$('wDesktop').checked,seconds:+$('wTime').value,key:+$('wKey').value,mic:$('wMic').checked};
+ cfg.desktop=cfg.audio_mode=='pc';cfg.app_mode=cfg.audio_mode=='custom';if(cfg.audio_mode!==statusData.cfg.audio_mode){cfg.names[0]='';cfg.names[1]='';cfg.gains[0]=100;cfg.gains[1]=100}
+ setupPending=true;cmd('settings',{cfg})
+};
+function completeSetup(cfg){
+ if(!welcome.open)return;
+ setupPending=false;welcome.close();
+ if(document.documentElement.lang=='en'&&cfg.lang=='de'){location.reload();return}
+ window.applyLanguage(cfg.lang);
+}
+cmd('ready');
+</script>
+</body></html>

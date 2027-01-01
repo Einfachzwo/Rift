@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rift</title>
+</head>
+<body data-page="home">
+<header class="head">
+ <button class="brand" data-page="home" aria-label="Rift Start" title="Rift">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#8f77ff"/><path fill="#fff" d="M27 25H39L23 75H11ZM47 25H49L84 50L46 75H31Z"/></svg>
+  <span>Rift</span><small class="version" translate="no"></small>
+ </button>
+ <nav class="nav">
+  <button data-page="home" class="selected" title="Übersicht"><i data-i="home"></i><span>Übersicht</span></button>
+  <button data-page="library" data-filter="all" title="Bibliothek"><i data-i="grid"></i><span>Bibliothek</span><b id="navTotal"></b></button>
+  <button data-filter="favorite" title="Favoriten"><i data-i="star"></i><span>Favoriten</span><b id="navFav"></b></button>
+  <button data-filter="export" title="Exporte"><i data-i="cut"></i><span>Exporte</span></button>
+  <button data-filter="trash" title="Papierkorb"><i data-i="trash"></i><span id="trashTab" translate="no">Papierkorb</span></button>
+  <div class="gameGroup" hidden id="gameGroup">
+   <div class="navCaption"><span>Spiele</span><button class="icon" id="manageGames" title="Spiele verwalten"><i data-i="plus"></i></button></div>
+   <div id="gameList"></div>
+  </div>
+  <div class="spacer"></div>
+  <button data-page="mixer" title="Audio"><i data-i="wave"></i><span>Audio</span></button>
+  <button data-page="settings" title="Einstellungen"><i data-i="settings"></i><span>Einstellungen</span></button>
+ </nav>
+ <button class="storage" data-op="folder" title="Ordner öffnen"><i data-i="folder"></i><span><b>Clip-Ordner</b><small id="disk" translate="no"></small></span><i data-i="open"></i></button>
+</header>
+<main>
+ <div class="appbar">
+  <h2 id="pageTitle" translate="no">Übersicht</h2>
+  <div class="spacer"></div>
+  <label class="search" id="searchBox"><i data-i="search"></i><input id="query" type="search" aria-label="Clips suchen"><kbd>Strg K</kbd></label>
+  <div class="state" role="status"><span class="dot"></span><span id="state" translate="no"></span></div>
+  <button class="icon tray" title="Ins Tray legen · Fenster entladen" data-op="hide"><i data-i="hide"></i></button>
+ </div>
+ <div class="note" hidden id="warn"><i data-i="alert"></i><span></span><button class="icon" data-op="dismiss" title="Schließen"><i data-i="x"></i></button></div>
+<section id="home">
+<div class="hero">
+<canvas id="vista" aria-hidden="true"></canvas><div class="gradient"></div>
+<div class="heroContent">
+<div class="eyebrow"><span id="display" translate="no"></span></div>
+<h1 id="gameName" translate="no"></h1>
+<p class="sub" translate="no"><kbd id="key">F8</kbd><span id="saveIntro"></span><b id="seconds"></b></p>
+<div class="row actions" translate="no">
+<button class="primary" data-op="save" id="save" hidden><i data-i="save"></i><span id="saveLabel"></span></button>
+<button class="primary" data-op="tryagain" id="retryGame" hidden><i data-i="play"></i><span id="retryLabel"></span></button>
+<button class="primary" id="gameBtn"><i data-i="game"></i><span id="gameAction"></span></button>
+<button class="primary" data-op="toggle" id="start" hidden><i data-i="play"></i><span id="startLabel"></span></button>
+<button class="glass" data-op="toggle" id="stop"><i data-i="pause"></i><span id="stopLabel"></span></button>
+<button class="icon glass" id="actionMore" hidden><i data-i="tune"></i></button>
+</div></div></div>
+<div class="statusbar">
+<button class="stat" data-page="settings"><span class="label"><i data-i="time"></i><span id="bufLabel" translate="no">Clip-Länge</span></span><div class="meter"><span id="time" class="value">0 / 30 s</span><div class="bar"><i id="progress"></i></div></div></button>
+<button class="stat" data-page="settings"><span class="label"><i data-i="video"></i>Video</span><div id="quality" class="value">Nativ · 60 FPS</div></button>
+<button class="stat" data-page="mixer"><span class="label"><i data-i="sound"></i><span id="systemLabel">Audio</span></span><div class="audio"><b class="value" id="desktopState">An</b><div class="level" id="sysLevel"></div></div></button>
+<button class="stat" data-page="mixer"><span class="label"><i data-i="mic"></i>Mikrofon</span><div class="audio"><b class="value" id="micState">Aus</b><div class="level" id="micLevel"></div></div></button>
+</div>
+</section>
+<section id="library">
+ <div class="titleline" id="libtitle">
+  <h2 id="libhead">Letzte Clips</h2><span class="count" id="count" translate="no">0</span>
+  <div class="spacer"></div>
+  <div class="line" id="searchTools" translate="no" hidden><select id="byGame" aria-label="Game"></select></div>
+  <div id="filters" hidden><select id="sort" aria-label="Sortieren"><option value="recent">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="large">Größte zuerst</option><option value="long">Längste zuerst</option></select></div>
+  <button class="icon" data-op="refresh" title="Aktualisieren"><i data-i="refresh"></i></button>
+  <div class="switcher"><button id="gridView" class="icon selected" aria-pressed="true" title="Rasteransicht"><i data-i="grid"></i></button><button id="listView" class="icon" aria-pressed="false" title="Listenansicht"><i data-i="list"></i></button></div>
+  <button id="all" data-page="library" class="link">Alle ansehen <i data-i="right"></i></button>
+ </div>
+ <div id="clips" class="grid"></div>
+ <div class="empty" id="empty">
+  <div class="emptyMark"><i data-i="video"></i></div>
+  <h3 id="emptyTitle">Noch keine Clips</h3><p id="emptyText"></p>
+ </div>
+</section>
+<section id="mixer" hidden translate="no">
+<div class="titleline first"><h2>Audio</h2><div class="spacer"></div><button class="link" id="reloadAudio"><i data-i="refresh"></i><span id="reloadLabel"></span></button><button class="primary" id="saveAudio"><i data-i="check"></i><span id="audioApply"></span></button></div>
+<div class="asection"><span id="whatLabel"></span><span class="spacer"></span><button class="link" id="noSound"></button></div>
+<div id="modeList"></div>
+<div class="asection"><span id="levelsTitle"></span><span class="spacer"></span><small id="sourceHelp"></small></div>
+<div class="mix-grid" id="channels"></div>
+<details id="advanced">
+<summary id="advancedLabel"></summary>
+<label class="setting"><span><strong id="keepTitle"></strong><small id="keepText"></small></span><input id="separate" type="checkbox" checked></label>
+<div class="names" id="sourceNames"></div>
+</details><div class="detail row"><i data-i="alert"></i><span id="mixHint"></span></div>
+</section>
+<section id="settings" hidden>
+<div class="titleline first"><h2>Einstellungen</h2><div class="spacer"></div><button class="link" id="setupAgain"><i data-i="display"></i><span id="setupAgainLabel" translate="no">Sprache &amp; Setup</span></button><button class="link" id="reset">Zurücksetzen</button><button class="primary" id="apply"><i data-i="check"></i>Übernehmen</button></div>
+<div class="info row" id="lock" translate="no" hidden></div>
+<form id="config" class="form">
+<div class="panel">
+<h3><i data-i="display"></i><span id="vidLabel" translate="no">Clip-Qualität</span></h3>
+<label class="setting"><span id="deskLabel" translate="no">Desktop-Modus</span><select name="display" id="displays"><option value="0">Bildschirm 1</option></select></label>
+<label class="setting">Auflösung<select name="height"><option value="0">Nativ</option><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option></select></label>
+<label class="setting">Bildrate<select name="fps"><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option></select></label>
+<label class="setting">Bitrate<select name="mbps" id="mbps"></select></label>
+<label class="setting"><span id="clipLength" translate="no">Clip-Länge</span><select name="seconds" id="length"></select></label>
+<label class="setting">Mauszeiger aufnehmen<input name="cursor" type="checkbox"></label>
+<div class="row detail cost"><i data-i="video"></i><div translate="no"><b id="budget"></b><small id="budgetRate"></small></div></div>
+</div>
+<div class="stack">
+<div class="panel">
+<h3><i data-i="game"></i><span id="backLabel" translate="no"></span></h3>
+<label class="setting"><span id="loginLabel" translate="no"></span><input type="checkbox" name="login"></label>
+<label class="setting"><span id="bgLabel" translate="no"></span><input type="checkbox" name="background"></label>
+<label class="setting"><span id="alertLabel" translate="no"></span><input type="checkbox" name="alerts"></label>
+</div>
+<div class="panel">
+<h3><i data-i="bolt"></i>Schnellzugriff</h3>
+<label class="setting">Clip speichern<select id="shortcut" name="key"></select></label>
+<label class="setting"><span>MP4 automatisch kopieren<small>Nach Speichern und Export</small></span><input name="copy" type="checkbox"></label>
+<label class="setting">Bestätigungston<input name="sound" type="checkbox"></label>
+</div>
+</div></form>
+<div class="detail row"><span id="shortcutInfo" translate="no"></span><span class="spacer"></span></div>
+</section>
+<section id="edit" hidden>
+ <div class="editbar">
+  <button id="back" class="btn icon" title="Zurück"><i data-i="left"></i></button>
+  <div class="editInfo"><h2 id="editTitle" translate="no">Clip bearbeiten</h2><small id="meta" translate="no"></small></div>
+  <button class="icon" id="rename" title="Umbenennen"><i data-i="pen"></i></button>
+  <div class="stepper">
+   <button id="prevClip" class="icon" title="Vorheriger Clip"><i data-i="left"></i></button>
+   <button class="chooseClip" id="chooseClip" title="Clip auswählen" popovertarget="clipPicker"><i data-i="grid"></i><small id="clipPosition" translate="no"></small></button>
+   <button id="nextClip" class="icon" title="Nächster Clip"><i data-i="right"></i></button>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon" id="editFav" title="Favorit"><i data-i="star"></i></button>
+  <button class="btn" id="editCopy" title="MP4 kopieren"><i data-i="copy"></i><span id="copyLabel" translate="no">Original kopieren</span></button>
+  <button class="primary" id="render"><i data-i="save"></i>Exportieren</button>
+ </div>
+ <div class="editor">
+  <div class="player">
+   <div id="stage">
+    <video id="video" playsinline preload="auto"></video>
+    <button id="stagePlay" class="play" title="Abspielen" hidden><i data-i="play"></i></button>
+   </div>
+   <div class="transport">
+    <button class="icon" id="playPause" title="Abspielen"><i data-i="play"></i></button>
+    <button class="icon" id="frameBack" title="Ein Bild zurück"><i data-i="stepBack"></i></button>
+    <button class="icon" id="frameNext" title="Ein Bild vor"><i data-i="stepNext"></i></button>
+    <div class="timecode" translate="no"><b id="elapsed">0:00.00</b> / <span id="totalTime">0:00.00</span></div>
+    <div class="spacer"></div>
+    <button class="icon" id="playSound" title="Wiedergabeton"><i data-i="sound"></i></button>
+    <input type="range" min="0" max="1" step=".01" id="playGain" value="1" aria-label="Wiedergabeton">
+    <button class="icon" id="fullPlayer" title="Vollbild"><i data-i="expand"></i></button>
+   </div>
+  </div>
+  <aside class="inspector">
+    <div class="tabrow"><button id="exportTab" class="selected" aria-pressed="true"><i data-i="export"></i>Export</button><button id="audioTab" aria-pressed="false"><i data-i="wave"></i>Audio <span id="trackCount" class="count"></span></button></div>
+    <div class="inspectorBody" id="exportPanel">
+      <label class="field">Format<select id="format"><option value="keep">Original</option><option value="vertical">9:16 mittig</option></select></label>
+      <label class="field">Größenlimit<select id="limit"><option value="0">Kein Limit</option><option value="10">10 MB</option><option value="25">25 MB</option><option value="50">50 MB</option><option value="100">100 MB</option></select></label>
+      <label class="field">Tonspur<select id="track"></select></label>
+      <label class="line" for="volume">Lautstärke<span id="vol"></span></label>
+      <input type="range" id="volume" min="0" max="200" value="100" step="5">
+      <div class="exportSummary"><i data-i="check"></i><span id="exportHint" translate="no"></span></div>
+    </div>
+    <div class="inspectorBody" id="audioPanel" hidden>
+     <div id="noTracks" hidden></div>
+     <div id="stems" hidden>
+      <div id="mixListen"><small>Vorschau in Mono</small><button class="btn" id="listen"><i data-i="play"></i>Mix vorhören</button></div>
+      <div id="strips"></div>
+      <p class="small">Versatz in ms verschiebt den Ton. Positive Werte verzögern ihn. Solo und Stumm gelten für den eigenen Mix.</p>
+     </div>
+    </div>
+  </aside>
+  <div class="trim">
+    <div class="trimBar">
+      <h3><i data-i="cut"></i>Schnitt</h3>
+      <div class="trimMark">
+       <button id="startHere" title="Start an Abspielposition"><kbd>I</kbd>Start</button>
+       <input type="number" id="inVal" min="0" step=".01" aria-label="Start in Sekunden">
+      </div>
+      <div class="trimMark">
+       <button id="endHere" title="Ende an Abspielposition"><kbd>O</kbd>Ende</button>
+       <input type="number" id="outVal" min="0" step=".01" aria-label="Ende in Sekunden">
+      </div>
+      <button class="icon" id="resetRange" title="Schnitt zurücksetzen"><i data-i="undo"></i></button>
+      <div class="spacer"></div>
+      <small id="span" translate="no"></small>
+      <button class="btn" id="preview" title="Auswahl abspielen"><i data-i="play"></i><span>Auswahl abspielen</span></button>
+    </div>
+    <div id="ruler" translate="no"></div>
+    <div class="timeline" id="timeline" title="Klicken zum Springen · Griffe ziehen zum Schneiden">
+      <img id="film" alt="" draggable="false">
+      <div id="selection"><b data-edge="in" role="slider" tabindex="0" aria-label="Start"></b><b data-edge="out" role="slider" tabindex="0" aria-label="Ende"></b></div>
+      <div id="playhead"></div>
+    </div>
+    <div class="timeTip" id="timeTip" hidden translate="no"></div>
+  </div>
+ </div>
+</section>
+</main>
+<footer class="foot">
+ <div id="stats" class="row" hidden><i data-i="pulse"></i><span></span></div>
+ <div class="spacer"></div><span class="build" translate="no">Rift <span class="version"></span></span>
+</footer>
+<div popover="auto" id="clipPicker"><div class="pickerHead"><strong>Clip auswählen</strong><button class="icon" popovertarget="clipPicker" popovertargetaction="hide" title="Schließen"><i data-i="x"></i></button></div><div id="choices" translate="no"></div></div>
+<div id="clipMenu" popover="auto">
+ <button id="menuEdit"><i data-i="cut"></i>Clip bearbeiten</button>
+ <button id="menuRename"><i data-i="pen"></i>Umbenennen</button>
+ <button id="menuCopy"><i data-i="copy"></i>MP4 kopieren</button>
+ <button id="menuTrash"><i data-i="trash"></i><span id="trashLabel" translate="no"></span></button>
+</div>
+<dialog class="gameDlg" id="gameSelect" translate="no">
+<div class="line"><h2 id="gamesTitle"></h2><button class="icon" onclick="$('gameSelect').close()"><i data-i="x"></i></button></div>
+<p id="gamesIntro"></p>
+<div class="panel">
+<div class="line" style="margin-bottom:10px"><strong id="pickLabel"></strong><button class="icon" id="readGames" title="Refresh"><i data-i="refresh"></i></button></div>
+<select id="ruleSource"></select>
+<div id="ruleAlert" hidden></div>
+<div class="line"><button class="btn" id="ruleBlock"></button><button class="primary" id="ruleAdd"></button></div>
+</div>
+<div id="gameCount"></div>
+<div id="rules"></div>
+<div class="line" style="margin-top:15px"><button class="link" id="openScreen"></button><button class="btn" id="ruleDone">OK</button></div></dialog>
+<dialog class="gameDlg" id="screenConfirm" translate="no"><h2 id="screenHead"></h2><p id="screenInfo"></p><div class="line"><button class="btn" id="screenCancel"></button><button class="primary" id="screenYes"></button></div></dialog>
+<dialog class="gameDlg" id="renameDlg" translate="no"><h2 id="renameTitle"></h2><p id="renameHint"></p><input type="text" style="width:100%" maxlength="70" id="renameText"><div class="line" style="margin-top:16px"><button class="btn" id="renameCancel"></button><button class="primary" id="renameYes"></button></div></dialog><div id="toast" hidden></div>

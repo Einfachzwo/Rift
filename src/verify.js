@@ -1,0 +1,201 @@
+// --verify-ui uses a dedicated folder, synthetic video and no audio devices.
+(async function verify(){
+ const out={checks:[],overflow:[],failures:[]};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const ok=(test,msg)=>{if(!test)throw new Error(msg);out.checks.push(msg)};
+ const wait=async(test,label,tries=80)=>{while(!test()&&tries-->0)await sleep(75);ok(test(),label)};
+ const size=()=>{if(document.body.scrollWidth>innerWidth)out.overflow.push(page)};
+ window.addEventListener('error',e=>out.failures.push(e.message));
+ try{
+ await wait(()=>!!statusData,'IPC');
+ ok(statusData.demo&&!statusData.active,'No devices active');
+ out.size=[innerWidth,innerHeight];
+ if(!statusData.cfg.onboarded){
+   ok(welcome.open,'First launch setup');
+   $('en').click();ok($('wTitle').textContent==='Welcome to Rift','English setup');
+   $('de').click();ok($('wTitle').textContent.includes('Willkommen'),'German setup');
+   $('en').click();$('setupSave').click();
+   await wait(()=>!welcome.open&&statusData.cfg.onboarded&&statusData.cfg.lang=='en','Setup saved');
+   await wait(()=>document.documentElement.lang=='en','English activated');
+   ok(welcome.getBoundingClientRect().width==0,'Setup closed');
+ }else{
+   ok(!welcome.open,'Setup skipped after restart')
+ }
+ out.language=document.documentElement.lang;
+ const versions=[...document.querySelectorAll('.head .version,.foot .version')];
+ ok(versions.length===2&&versions.every(el=>el.textContent==='v'+statusData.version&&el.getBoundingClientRect().width>0),'Current app version visible in both corners');
+ ok(!$('mbps').value||$('mbps').value==='0','New profile uses automatic rate');
+ size();
+ const original=statusData;
+ const fixture={...original,game:'Geometry Dash',demo:false,active:false,ready:false,available:true,captureFailed:false,waitingForWindow:true};
+ update({...fixture,game:null,available:false,waitingForWindow:false});
+ ok($('state').textContent==='Capture error'&&$('display').textContent==='Capture unavailable'&&$('key').hidden,'Missing media tools never show armed status');
+ update(fixture);
+ ok($('gameName').textContent==='Geometry Dash'&&$('display').textContent.includes('Game detected')&&$('save').hidden,'Recognized minimized game');
+ ok($('key').hidden&&$('seconds').hidden&&$('saveIntro').textContent.includes('Return to the game'),'No stale shortcut while minimized');
+ update({...fixture,waitingForWindow:false,captureFailed:true});
+ ok($('gameName').textContent==='Geometry Dash'&&!$('retryGame').hidden&&$('state').textContent==='Capture error','Identified game after video loss');
+ ok(getComputedStyle(document.querySelector('.state .dot')).backgroundColor==='rgb(255, 151, 154)'&&getComputedStyle($('display')).color==='rgb(255, 151, 154)','Error dots and text use consistent color');
+ ok($('key').hidden&&$('seconds').hidden&&!emptyHint(statusData).includes('F8')&&$('save').disabled,'Capture errors suppress misleading F8 hints');
+ const reconnect={...fixture,waitingForWindow:false,active:true,recovering:true,hot:'F'+fixture.cfg.key};
+ update(reconnect);
+ ok($('state').textContent==='Reconnecting…'&&$('key').hidden&&$('save').disabled&&!$('save').hidden&&$('retryGame').hidden,'Automatic reconnect without buffer');
+ update({...reconnect,ready:true,duration:4.5,bytes:9000000});
+ ok($('saveLabel').textContent==='Save buffer'&&!$('save').disabled&&!$('key').hidden&&$('seconds').hidden&&$('saveIntro').textContent.includes('buffered'),'Reconnect with saveable buffer');
+ update({...fixture,waitingForWindow:false,active:true,ready:true});
+ ok(!$('save').hidden&&!$('save').disabled&&$('retryGame').hidden,'Ready after restore');
+ update({...fixture,waitingForWindow:false,active:true,ready:true,monitorApi:'WGC'});
+ ok($('display').textContent.includes('WGC')&&!document.body.classList.contains('captureError'),'Fullscreen monitor reader');
+ update({...fixture,waitingForWindow:false,active:true,ready:true,monitorApi:'OBS',encoder:'OBS · h264_nvenc'});
+ ok($('display').textContent==='Built-in game capture'&&$('stats').textContent.includes('libobs')&&!$('save').disabled,'Built-in capture with no OBS setup');
+ update({...fixture,lastFullscreen:[4.25,9000000,true,'OBS']});
+ ok($('stats').textContent.includes('Game capture')&&$('stats').textContent.includes('F8')&&$('stats').textContent.includes('cleared'),'Built-in capture history');
+ update({...fixture,lastFullscreen:[4.25,9000000,true,'WGC']});
+ ok($('stats').textContent.includes('WGC')&&$('stats').textContent.includes('cleared'),'Buffer discarded after focus loss');
+ update(original);
+ await sleep(300);
+ if(out.language=='en')ok(!document.querySelector('.nav').innerText.includes('Übersicht'),'English navigation');
+ go('mixer');size();
+ document.querySelector('[data-mode="discord"]').click();ok(audioDraft.audio_mode==='discord','Discord preset');
+ document.querySelector('[data-mode="custom"]').click();ok($('channels').children.length===3,'App mixer');
+ const name=$('sourceNames').querySelector('input');
+ name.value='Spiel';name.dispatchEvent(new Event('input'));
+ ok(audioDraft.names[0]==='Spiel','Editable names');
+ document.querySelector('[data-mode="pc"]').click();size();
+ $('channels').querySelector('.mute').click();ok(audioDraft.gains[0]===0,'Mute source');
+ document.querySelector('[data-mode="game"]').click();
+ ok(audioDraft.audio_mode=='game'&&$('channels').children.length==2,'Game + optional microphone');
+ gameDialog();ok(!$('gdSwitch')&&$('gamesIntro').textContent.includes('fullscreen'),'Automatic fullscreen without per-game setup');await wait(()=>sources.catalog.length>=100,'Game catalog');
+ $('ruleSource').value='cs2.exe';$('ruleBlock').click();await wait(()=>statusData.cfg.blocked.includes('cs2.exe'),'Block game');
+ rule(0,'cs2.exe');await wait(()=>!statusData.cfg.blocked.length,'Remove exclusion');
+ go('settings');size();
+ const typical={...statusData, nativeHeight:1080,cfg:{...statusData.cfg,seconds:120,height:0,mbps:0,fps:30,audio_mode:'discord',mic:true,separate:true}};
+ const savedStatus=statusData;
+ update(typical);populate(typical.cfg);
+ ok($('budget').textContent.includes('100 MB')&&$('budgetRate').textContent.includes('6 Mbps')&&$('budgetRate').textContent.includes('4 tracks'),'1080p30 including four audio streams');
+ form.elements.fps.value=60;budget();
+ ok($('budgetRate').textContent.includes('8 Mbps'),'60 FPS budget');
+ form.elements.height.value=1440;budget();
+ ok($('budgetRate').textContent.includes('14 Mbps'),'1440p budget');
+ $('mbps').value=18;budget();
+ ok($('budgetRate').textContent.includes('18 Mbps')&&$('budget').textContent.includes('280 MB'),'Manual rate override');
+ update(savedStatus);populate(savedStatus.cfg);
+ ok($('mbps').value==='0','Restore automatic rate before saving');
+ $('setupAgain').click();
+ ok(welcome.open,'Reopen setup');
+ $('setupCancel').click();
+ ok(!welcome.open,'Cancel without changing settings');
+ $('length').value='15';$('apply').click();
+ await wait(()=>page=='home'&&statusData.cfg.seconds==15,'Settings saved');
+ $('start').click();
+ await wait(()=>statusData.duration>=2.2,'Buffer reached 2.2 s');
+ out.first=statusData.first;
+ ok(statusData.activeRate===autoRate(statusData.cfg)&&statusData.activeRate>0&&!$('stats').textContent.includes('· 0 Mbps'),'Active recording uses resolved bitrate');
+ if(statusData.isolated)ok(statusData.hot==='F8'&&!statusData.toggle,'Isolated F8 message path');
+ else ok(statusData.hot==='F8'&&statusData.toggle,'Global shortcuts registered');
+ cmd('test_f8');
+ await wait(()=>!statusData.saving&&!!statusData.saved&&library.length>0,'Saved via WM_HOTKEY');
+ await sleep(300);
+ $('stop').click();await wait(()=>!statusData.active,'Stopped');
+ go('library');size();
+ const c=library[0];out.file=c.file;
+ ok(c.thumb&&c.duration>1.5,'Thumbnail + metadata');
+ ok(c.game==='Test','Game metadata');
+ ok(c.fps===statusData.cfg.fps,'Original frame rate probed');
+ $('listView').click();size();
+ ok($('clips').classList.contains('asList')&&$('listView').getAttribute('aria-pressed')==='true','List view');
+ $('gridView').click();
+ ok(!$('clips').classList.contains('asList')&&$('gridView').getAttribute('aria-pressed')==='true','Grid view');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const poster=document.querySelector('.poster'),r=poster.getBoundingClientRect();
+  const hoverAt=x=>new PointerEvent('pointerenter',{clientX:r.left+x*r.width,pointerType:'mouse'});
+  poster.onpointerenter(hoverAt(.25));
+  endScrub();
+  poster.onpointermove(hoverAt(.25));
+  ok(hover?.host===poster,'Resume preview on mouse move after focus loss');
+  ok(!poster.querySelector('video'),'No decoder on passing hover');
+  try{await wait(()=>{if(!hover&&poster.isConnected)poster.onpointermove(hoverAt(.25));return poster.classList.contains('scrubbing')},'Library hover preview')}
+  catch(e){out.preview={connected:poster.isConnected,hover:!!hover,hidden:document.hidden,hasMedia:!!hover?.player,ready:hover?.player?.readyState,at:hover?.at,seeking:hover?.player?.seeking};throw e}
+  const media=poster.querySelector('video');
+  ok(media.muted&&media.paused&&media.currentTime>0,'Scrubbing is muted and paused');
+  poster.onpointermove(hoverAt(.75));
+  await wait(()=>media.currentTime>c.duration*.6&&!media.seeking,'Scrub through the clip');
+  poster.onpointerleave();ok(!poster.querySelector('video')&&!media.hasAttribute('src'),'Release preview when leaving card')
+ }
+ const game=[...$('gameList').children].find(b=>b.dataset.game==='Test');game.click();
+ ok($('byGame').value==='Test'&&queue.every(k=>k.game==='Test'),'Sidebar game selection');
+ browse();
+ $('query').value='impossible-query-fixture';$('query').dispatchEvent(new Event('input'));
+ ok(!$('empty').hidden&&$('emptyTitle').textContent==='No matches','No matches empty state');
+ $('query').value='test';$('query').dispatchEvent(new Event('input'));
+ ok($('clips').children.length>0,'Game search');
+ $('query').value='';draw();
+ document.querySelector('.more').click();
+ ok($('clipMenu').matches(':popover-open')&&menuTarget.file===c.file,'Clip context menu');
+ $('menuTrash').click();await wait(()=>library[0].trashed,'Move to trash');
+ $('trashTab').click();ok($('clips').children.length>0,'Trash filter');
+ document.querySelector('.clip .copy').click();await wait(()=>!library[0].trashed,'Restore clip');
+ document.querySelector('[data-filter=all]').click();
+ document.querySelector('.clip .more').click();$('menuRename').click();
+ ok($('renameDlg').open,'Rename dialog from library');
+ $('renameText').value='Testname';$('renameYes').click();await wait(()=>library[0].title==='Testname','Title saved');
+ document.querySelector('.heart').click();await wait(()=>library[0].favorite!==c.favorite,'Favorite');
+ document.querySelector('[data-filter=favorite]').click();
+ ok(queue.length>0&&queue.every(x=>x.favorite),'Favorites selection');
+ browse();
+ document.querySelector('.clip').click();
+ await wait(()=>video.currentTime>0.15,'Playback');video.pause();size();
+ ok(video.videoWidth>0,'Video frame');
+ ok($('timeline').getBoundingClientRect().bottom<=innerHeight-document.querySelector('.foot').offsetHeight,'Timeline fully visible');
+ ok(document.documentElement.scrollWidth===document.documentElement.clientWidth,'No horizontal editor overflow');
+ const originalPos=video.currentTime;$('frameNext').click();
+ ok(video.paused&&video.currentTime>originalPos&&video.currentTime-originalPos<.1,'Next frame');
+ $('frameBack').click();
+ ok(Math.abs(video.currentTime-originalPos)<.05,'Previous frame');
+ $('fullPlayer').click();ok(document.body.classList.contains('cinema'),'Expanded player');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+ ok(!document.body.classList.contains('cinema')&&page==='edit','Exit expanded player');
+ $('startHere').click();ok(from>0,'Mark in');
+ $('resetRange').click();ok(from===0&&to===duration,'Reset trim');
+ trim(true,0.2);trim(false,1.8);
+ await wait(()=>!video.seeking,'Seek');
+ $('format').value='vertical';$('format').dispatchEvent(new Event('change'));
+ ok(video.classList.contains('cropped')&&Math.abs(video.clientWidth/video.clientHeight-9/16)<.02,'Vertical crop preview');
+ $('limit').value='10';
+ if(queue.length>1){
+  $('chooseClip').click();
+  await wait(()=>$('clipPicker').matches(':popover-open')&&$('choices').children.length===queue.length,'Filtered clip picker');
+  await wait(()=>$('choices').querySelector('.selected img')?.naturalWidth>0,'Picker thumbnail');
+  $('choices').children[1].click();video.muted=true;
+  await wait(()=>current.file===queue[1].file&&video.readyState>=1,'Switch to second clip');
+  $('prevClip').click();await wait(()=>video.readyState>=1&&current.file===c.file,'Back to first clip');
+  video.pause();
+  ok(from===.2&&to===1.8&&$('limit').value==='10'&&$('format').value==='vertical','Keep edits when switching clips')
+ }
+ const before=library.length;
+ await sleep(1500);
+ $('render').click();
+ await wait(()=>page=='library'&&library.length>before,'Export listed');
+ ok(library[0].width<library[0].height && library[0].bytes<1e7,'9:16 within 10 MB');
+  const mt=library.find(c=>c.tracks===4);
+ if(mt){
+    openClip(mt);video.muted=true;video.pause();size();
+    ok(!stems.some(s=>s.loading),'Decode waveforms only on request');
+    $('audioTab').click();ok(!$('audioPanel').hidden&&$('exportPanel').hidden,'Track inspector');
+    await wait(()=>stems.length===3&&stems.every(s=>s.buffer),'Three editable waveform buffers');
+    await wait(()=>$('film').naturalWidth===1280,'Timeline');
+    stems[1].buttonM.click();stems[0].buttonS.click();
+    ok(settingsForExport().gains.join()==='1,0,0','Solo');
+    stems[0].buttonS.click();
+    ok(settingsForExport().gains.join()==='1,0,1','Mute chat');
+    const offset=$('strips').querySelector('[type=number]');
+    offset.value='65';offset.dispatchEvent(new Event('change'));
+    ok(settingsForExport().offsets[0]===65,'Track delay');
+    $('exportTab').click();ok(+$('track').value===-2&&!$('exportPanel').hidden,'Custom mix remains selected');
+    const n=library.length;$('render').click();
+    await wait(()=>page=='library'&&library.length>n,'Custom export');
+    ok(library[0].tracks==1,'Only mixed track in export');
+ }
+ }catch(e){out.failures.push(String(e));out.issue=statusData?.warnings;out.videoError=video.error?.message}
+ cmd('report',{out})
+})();

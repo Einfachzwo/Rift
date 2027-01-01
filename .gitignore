@@ -11,6 +11,7 @@
 *.exe
 *.dll
 *.pdb
+Rift-*.bak
 *.msi
 *.zip
 *.7z
@@ -54,6 +55,10 @@ settings.tmp
 *.pfx
 *.p12
 *.key
+*.p8
+*.p7b
+*.private
+Rift-*-windows-x64.json
 *.kdbx
 *.jks
 *.token

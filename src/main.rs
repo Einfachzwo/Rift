@@ -12,6 +12,7 @@ mod mux;
 mod notice;
 mod obs;
 mod system;
+mod update;
 mod verify24;
 mod video;
 mod view;
@@ -35,7 +36,7 @@ use tao::{
 type Proxy = EventLoopProxy<Msg>;
 type ResultS<T> = Result<T, String>;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct Settings {
     lang: String,
@@ -43,6 +44,7 @@ struct Settings {
     extra: Vec<String>,
     blocked: Vec<String>,
     alerts: bool,
+    auto_update: bool,
     login: bool,
     background: bool,
     onboarded: bool,
@@ -74,6 +76,7 @@ impl Default for Settings {
             extra: vec![],
             blocked: vec![],
             alerts: true,
+            auto_update: true,
             login: false,
             background: true,
             onboarded: false,
@@ -316,6 +319,7 @@ impl Recording {
 }
 enum Msg {
     Action(Value),
+    Update(u64, Result<update::Output, update::Failure>),
     Key(u32),
     Started(u64, ResultS<Recording>),
     Apps(Value),
@@ -343,6 +347,7 @@ struct App {
     keys: Keys,
     proxy: Proxy,
     cfg: Settings,
+    updater: update::Updater,
     root: PathBuf,
     dir: PathBuf,
     tool: Option<PathBuf>,
@@ -419,6 +424,9 @@ impl App {
         if tool.is_none() {
             issue="FFmpeg oder FFprobe fehlt. Entpacke Rift Portable vollständig und starte Rift neu.".into();
         }
+        let updates_enabled =
+            !demo && !check && !isolated && !env::args().any(|a| a == "--bench-tray");
+        let updater = update::Updater::new(cfg.auto_update, updates_enabled, &root);
         Ok(Self {
             window,
             proxy,
@@ -427,6 +435,7 @@ impl App {
             tray,
             keys,
             cfg,
+            updater,
             tool,
             session: None,
             starting: false,
@@ -814,11 +823,18 @@ impl App {
             }
             return Err(e);
         }
+        let update_only = cfg.auto_update != self.cfg.auto_update
+            && cfg
+                == (Settings {
+                    auto_update: cfg.auto_update,
+                    ..self.cfg.clone()
+                });
         let restart = self.cfg.capture_changed(&cfg)
-            || self.session.as_ref().is_some_and(|r| {
-                !r.warnings.is_empty()
-                    || r.tracks.iter().flatten().any(|(t, _)| t.error().is_some())
-            });
+            || (!update_only
+                && self.session.as_ref().is_some_and(|r| {
+                    !r.warnings.is_empty()
+                        || r.tracks.iter().flatten().any(|(t, _)| t.error().is_some())
+                }));
         let banned = game
             .as_ref()
             .is_some_and(|g| cfg.blocked.iter().any(|b| b.eq_ignore_ascii_case(&g.exe)));
@@ -826,6 +842,7 @@ impl App {
             self.stop_capture();
         }
         self.next_scan = Instant::now();
+        self.updater.configure(cfg.auto_update);
         self.cfg = cfg;
         self.tray.set_english(self.cfg.lang == "en");
         self.issue.clear();
@@ -974,7 +991,7 @@ impl App {
             );
         }
         self.send("status",json!({
-            "version":env!("CARGO_PKG_VERSION"),"rates":video::RATE_LADDER,
+            "version":env!("CARGO_PKG_VERSION"),"rates":video::RATE_LADDER,"update":self.updater.info(),
             "activeRate":self.session.as_ref().map(|r|r.video.mbps),
             "waitingForWindow":waiting, "captureFailed":failed, "recovering":recovering,
             "monitorApi":backend.filter(|api|*api!="Window"),"lastFullscreen":self.fullscreen_peak,
@@ -1127,6 +1144,9 @@ impl App {
             "hide" => self.hide(),
             "quit" => self.quit(),
             "toggle" => self.toggle()?,
+            action @ ("check_update" | "prepare_update" | "skip_update") => {
+                self.updater.request(&self.proxy, action);
+            }
             "desktop" => {
                 if self.cfg.onboarded && !self.active() {
                     self.paused = false;
@@ -1206,6 +1226,11 @@ impl App {
     }
     fn process(&mut self, msg: Msg) {
         match msg {
+            Msg::Update(generation, result) => {
+                if !self.closing {
+                    self.updater.accept(&self.proxy, generation, result);
+                }
+            }
             Msg::Action(v) => {
                 if !self.closing {
                     if let Err(e) = self.action(v) {
@@ -1507,6 +1532,9 @@ fn run(start: Instant) -> ResultS<()> {
                     detection=Instant::now()+Duration::from_millis(450);
                 }
                 app.pulse();
+                let idle=app.cfg.onboarded && !app.closing && !app.active() && app.game.is_none()
+                    && !app.starting && !app.exporting && app.saving==0;
+                app.updater.tick(&app.proxy,idle);
                 if probe.is_some(){
                     recognized |= app.game.is_some();
                     minimized_seen |= app.game.as_ref().is_some_and(|g|!games::drawable(g)) && !app.active();
@@ -1530,8 +1558,9 @@ fn run(start: Instant) -> ResultS<()> {
         if app.closing && app.saving==0 && !app.exporting && !app.starting {
             let _ = app.tray.tray.set_visible(false);
             app.hide();
+            app.updater.finish(&app.root);
             *flow = ControlFlow::Exit;
-        } else if check || app.active() || (app.cfg.onboarded&&!app.demo&&!app.paused) {
+        } else if check || app.active() || (app.cfg.onboarded&&!app.demo&&(!app.paused||app.cfg.auto_update)) {
             *flow = ControlFlow::WaitUntil(next)
         } else {
             *flow = ControlFlow::Wait
@@ -1549,6 +1578,8 @@ fn check_motion() -> Result<(), String> {
 fn main() {
     let command = std::env::args_os().nth(1);
     let helper = match command.as_deref().and_then(|a| a.to_str()) {
+        Some("--check-updates") => Some(update::diagnose()),
+        Some("--verify-update") => Some(update::verify_local()),
         Some("--check-runtime") => Some(obs::check_package()),
         Some("--obs-provider") => Some(game_capture::worker()),
         Some("--verify-motion") => Some(check_motion()),
@@ -1557,7 +1588,7 @@ fn main() {
     if let Some(result) = helper {
         if let Err(e) = result {
             use std::io::Write;
-            let _ = writeln!(std::io::stderr(), "capture check: {e}");
+            let _ = writeln!(std::io::stderr(), "Rift: {e}");
             std::process::exit(1);
         }
         return;

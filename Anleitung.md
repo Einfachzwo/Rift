@@ -1,4 +1,4 @@
-# Rift 0.3.0 für Windows
+# Rift 0.3.1 für Windows
 
 **OBS Studio muss weder installiert sein noch laufen.** Beide Pakete enthalten die Spielaufnahme für Geometry Dash. Entpacke die ganze ZIP in einen beschreibbaren Ordner, bevor du `Rift.exe` öffnest. Lass den Ordner `capture` neben der EXE.
 
@@ -8,6 +8,16 @@
 | **Compact** | Rift und Spielaufnahme | Zusätzlich ein passendes FFmpeg samt FFprobe, zum Beispiel die WinGet-Version von Gyan |
 
 Für Updates bleiben deine Einstellungen unter `%LOCALAPPDATA%\RiftReplay` erhalten. Wenn du das Paket an einem neuen Ort entpackst, bleibt dein bisheriger Ordner `Clips` am alten Ort. Bewahre ihn auf.
+
+## Automatische Updates
+
+Unter **Einstellungen → Updates** siehst du die installierte Version. **Jetzt prüfen** fragt GitHub sofort ab. Wenn du **Automatisch** ausschaltest und **Übernehmen** drückst, kannst du weiterhin manuell nach Updates suchen und sie mit **Update laden** vorbereiten.
+
+Bei eingeschalteter Automatik prüft Rift frühestens 15 Sekunden nach dem Start und anschließend alle sechs Stunden im Leerlauf. Während eines Spiels oder Exports wartet die automatische Suche. Der Download bleibt im Arbeitsspeicher. Mit **Später** verwirfst du ein vorbereitetes Update. Rift prüft die Signatur vor der Installation.
+
+Zum Installieren **Rift im Infobereich rechts anklicken → Beenden**. Das Schließen des Fensters allein lässt Rift je nach Einstellung weiterlaufen. Die neue Version ist beim nächsten Start aktiv. Clips und Einstellungen bleiben erhalten. Im Rift-Ordner liegt danach die vorige Programmversion als `Rift-X.Y.Z.bak`.
+
+Solange das Projekt privat ist, brauchst du Zugriff auf das Repo und eine eigene Anmeldung bei GitHub CLI. „Noch kein Release“ bedeutet, dass es bisher keine veröffentlichte stabile Version gibt. Die Aufnahme funktioniert auch ohne GitHub. Bei einem Wechsel der Aufnahmebibliotheken brauchst du einmal das vollständige neue Paket.
 
 ## In drei Schritten zum ersten Clip
 
@@ -31,7 +41,7 @@ Unter **Einstellungen → Clip-Qualität → Bitrate** wählt **Auto** die Daten
 
 Bei 1080p und 30 FPS ergeben zwei Minuten rund 90 MB Video. Vier Tonspuren können zusammen etwa 9,6 MB ergänzen. Je nach Bildinhalt, Dauer, Encoder und aktiven Tonquellen schwankt die tatsächliche Dateigröße. Für schnelle Bewegung und feine Details kannst du die Bitrate bei Bedarf höher einstellen. Ein festes Größenlimit gibt es beim Export.
 
-**Beim Update** wechselt der bisherige Wert von 18 Mbit/s auf Auto. Alte Profile kennzeichnen diesen Wert bei manueller Wahl genauso wie die frühere Voreinstellung. Wenn du bewusst 18 Mbit/s möchtest, wähle den Wert einmal erneut und klicke auf **Übernehmen**. Andere manuell gewählte Bitraten bleiben bestehen. Die Änderung gilt nur für neue Aufnahmen. Alle bereits gespeicherten MP4s bleiben unverändert.
+**Beim ersten Wechsel von einer Version vor 0.3.0** wird der alte Standard von 18 Mbit/s auf Auto umgestellt. Wenn du bewusst 18 Mbit/s möchtest, wähle den Wert einmal erneut und klicke auf **Übernehmen**. In 0.3.0 gespeicherte Bitraten bleiben erhalten. Die Änderung gilt nur für neue Aufnahmen. Alle bereits gespeicherten MP4s bleiben unverändert.
 
 ## Automatische Vollbildaufnahme
 

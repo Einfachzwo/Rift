@@ -23,7 +23,7 @@
   </div>
   <div class="spacer"></div>
   <button data-page="mixer" title="Audio"><i data-i="wave"></i><span>Audio</span></button>
-  <button data-page="settings" title="Einstellungen"><i data-i="settings"></i><span>Einstellungen</span></button>
+  <button data-page="settings" title="Einstellungen"><i data-i="settings"></i><span>Einstellungen</span><b id="updateDot" hidden></b></button>
  </nav>
  <button class="storage" data-op="folder" title="Ordner öffnen"><i data-i="folder"></i><span><b>Clip-Ordner</b><small id="disk" translate="no"></small></span><i data-i="open"></i></button>
 </header>
@@ -90,6 +90,15 @@
 <div class="titleline first"><h2>Einstellungen</h2><div class="spacer"></div><button class="link" id="setupAgain"><i data-i="display"></i><span id="setupAgainLabel" translate="no">Sprache &amp; Setup</span></button><button class="link" id="reset">Zurücksetzen</button><button class="primary" id="apply"><i data-i="check"></i>Übernehmen</button></div>
 <div class="info row" id="lock" translate="no" hidden></div>
 <form id="config" class="form">
+<div class="panel updatePanel" id="updatePanel" translate="no">
+ <div class="updateMark"><i data-i="refresh"></i></div>
+ <div class="updateCopy">
+  <div class="row"><strong id="updateTitle">Rift</strong><small id="updateLast"></small></div>
+  <small id="updateStatus" role="status" aria-live="polite"></small>
+ </div>
+ <label id="updateToggle"><span id="updateAuto"></span><input type="checkbox" name="auto_update" aria-describedby="updateStatus"></label>
+ <button class="btn" type="button" id="updateButton"></button>
+</div>
 <div class="panel">
 <h3><i data-i="display"></i><span id="vidLabel" translate="no">Clip-Qualität</span></h3>
 <label class="setting"><span id="deskLabel" translate="no">Desktop-Modus</span><select name="display" id="displays"><option value="0">Bildschirm 1</option></select></label>

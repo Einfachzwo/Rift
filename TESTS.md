@@ -1,3 +1,16 @@
+# Prüfprotokoll für Rift 0.3.1
+
+## GitHub-Updates am 01.01.2027
+
+- Windows 11 x64. Formatierung, Clippy mit Warnungen als Fehler, Release-Build und 52 Rust-Tests einschließlich der optionalen Video- und Dateiaustauschtests erfolgreich.
+- Die Windows-EXE meldete mit dem angemeldeten GitHub-Konto `no-release`. Bei einem anonymen Abruf des privaten Repositorys meldete sie `access`. Der Diagnosemodus startete keine Aufnahme.
+- Der lokale Signierer und die EXE nutzten denselben öffentlichen Prüfschlüssel. Die Prüfung des von Windows CNG signierten Pakets ergab Exitcode 0. Eine Kopie mit einer Änderung um ein Bit und eine Kopie mit ungültiger Signatur ergaben jeweils Exitcode 1.
+- Ein simulierter Release mit temporärem Testschlüssel durchlief die Auswahl, die Prüfung der Metadaten, den Abruf der Programmdatei aus dem Testdatenbestand und die Installation beim Beenden. Nur eine laufende Testkopie im temporären Verzeichnis wurde ausgetauscht. Die vorherige EXE blieb bytegleich gesichert. Eine fremde Sicherungsdatei blockierte den Austausch.
+- Die WebView-Tests prüften Ersteinrichtung, Abschalten der Automatik, manuelles Prüfen, Statusanzeigen und die Trennung von Update- und Aufnahmefehlern in 1090 × 745 und 810 × 580. Im UI-Test sind Netzwerkzugriffe des Updaters gesperrt.
+- Nach dem manuellen Wechsel von 0.3.0 auf 0.3.1 zeigte die laufende App beide Versionsangaben und die aktivierte Update-Automatik. „Check now“ erreichte das private Repository und meldete korrekt, dass noch kein Release veröffentlicht wurde. Die SHA-256-Prüfsummen der vorhandenen MP4s und der Einstellungsdatei blieben gleich.
+
+Für diese Prüfung wurde kein GitHub-Release angelegt. Der Download eines echten neueren Rift-Releases von GitHub steht deshalb noch aus.
+
 # Prüfprotokoll für Rift 0.3.0
 
 ## Aufnahmegröße und Profilwechsel am 01.01.2027

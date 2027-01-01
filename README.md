@@ -6,16 +6,17 @@
 
 [Bedienung](Anleitung.md) · [Prüfprotokoll](TESTS.md) · [Änderungen](Fortschritt.md) · [Drittsoftware](Lizenzen/HINWEISE.md)
 
-| Funktion | Stand in 0.3.0 |
+| Funktion | Stand in 0.3.1 |
 | --- | --- |
 | Aufnahme | 15 bis 120 Sekunden, 30, 60 oder 120 FPS, automatische oder manuelle Videobitrate |
 | Audio | Spiel, Discord, Mikrofon und eigener Mix, bis zu vier Spuren pro Originalclip |
 | Bibliothek | Raster, Liste, Suche, Favoriten, stumme Vorschau und Papierkorb |
 | Editor | Bildweiser Schnitt, 9:16-Vorschau, Tonspuren mit Pegel und Versatz, Export als Kopie |
+| Updates | Signierte Windows-Updates über GitHub, automatisch im Leerlauf oder manuell |
 
 ## Was im Repository liegt
 
-`main` enthält das Quellprojekt. Der Tag `v0.3.0` markiert den ersten gesicherten Stand. Die Versionsnummer der App stammt aus `Cargo.toml`. Der Tag allein installiert kein Update. Rift 0.3.0 hat keinen automatischen Updater.
+`main` enthält das Quellprojekt. Der Tag `v0.3.0` markiert den ersten gesicherten Stand. Die Versionsnummer der App stammt aus `Cargo.toml`. Rift 0.3.0 muss einmal von Hand aktualisiert werden. Ab 0.3.1 kann Rift neuere stabile Releases installieren. Commits und Tags allein lösen kein Update aus.
 
 Aufnahmen, Nutzereinstellungen, ausführbare Dateien, DLLs und fertige ZIPs bleiben außerhalb von Git. Die Dateien in `Lizenzen/` dokumentieren die eingesetzten Fremdkomponenten. Für den eigenen Rift-Code wurde keine Veröffentlichungslizenz ausgewählt.
 
@@ -24,11 +25,11 @@ Aufnahmen, Nutzereinstellungen, ausführbare Dateien, DLLs und fertige ZIPs blei
 Mit einem für das Repository freigeschalteten GitHub-Konto in einem neuen Arbeitsordner ausführen. Die Unterordner entsprechen der vom Packskript erwarteten Struktur.
 
 ```powershell
-git clone --branch v0.3.0 https://github.com/Einfachzwo/Rift.git outputs/Quellcode
+git clone https://github.com/Einfachzwo/Rift.git outputs/Quellcode
 Set-Location outputs/Quellcode
 ```
 
-Für die Weiterentwicklung auf den Hauptzweig wechseln oder den Tag beim Klonen weglassen.
+Dieser Befehl holt den Hauptzweig. Für den älteren Stand vor dem Updater lässt sich beim Klonen `--branch v0.3.0` ergänzen.
 
 ## Voraussetzungen
 
@@ -73,6 +74,33 @@ Für einen lokalen Test mit einem bereits vorhandenen, passenden OBS-Installatio
 Für die Paketierung in einem frischen Klon erwartet `Pack-Rift.ps1` neben dem Ordner `Quellcode` die kompilierte `Rift.exe`, den geprüften Ordner `capture`, `Anleitung.md`, `Fortschritt.md` und `Lizenzen`. Die Texte und Lizenzen liegen im Repository. Für Portable müssen außerdem die passenden `bin/ffmpeg.exe` und `bin/ffprobe.exe` bereitstehen. Die Dateiprüfsummen für diese Version stehen im Packskript.
 
 Mit `./Pack-Rift.ps1 -Variant Both` packt PowerShell 7 x64 die vorbereiteten Dateien im übergeordneten Rift-Ordner in zwei lokale ZIPs. Die Varianten `Compact` und `Portable` lassen sich auch einzeln erstellen. `-OutDir` bezeichnet einen vorhandenen Zielordner. Das Skript überschreibt keine Archive und vergleicht jeden Eintrag per SHA-256 mit der Eingabe. Es nimmt keine Clips, Nutzerprofile oder Einstellungen auf.
+
+## Signierte Updates über GitHub
+
+Im privaten Repository braucht jeder Tester ein Konto mit Lesezugriff auf `Einfachzwo/Rift` und eine eigene [GitHub-CLI-Anmeldung](https://cli.github.com/manual/gh_auth_login) für github.com. Rift nutzt `gh api` mit der vorhandenen Anmeldung. Die App fordert keinen Token an und speichert keinen in ihren Einstellungen. Unterstützt sind die Standardinstallation in `%ProgramFiles%\GitHub CLI` und die per SHA-256 geprüfte portable CLI 2.108.0 x64 unter `bin\gh.exe` oder im lokalen Entwicklungsordner `..\work\gh-rift\gh.exe`, jeweils relativ zur EXE. Die ZIPs enthalten keine GitHub CLI. Für öffentliche Releases unterstützt Rift auch den anonymen Abruf über das Windows-eigene `curl.exe`.
+
+Rift fragt das [neueste stabile Release](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) ab. Sind keine Releases verfügbar, prüft es den Lesezugriff mit einer Abfrage der Release-Liste. Bei einer neueren Version erwartet Rift genau passende [Release-Dateien](https://docs.github.com/en/rest/releases/assets#get-a-release-asset). Die einzige zulässige Quelle ist das fest eingetragene Repository. Der Updateweg überträgt keine Aufnahmen, Spielnamen oder Profile.
+
+### Ein Update lokal vorbereiten
+
+1. Die Versionsnummer in `Cargo.toml` erhöhen und `Cargo.lock` aktualisieren. Die neue Version bauen und testen. Den Build aus derselben Arbeitskopie wie das folgende Skript verwenden.
+2. Auf dem Windows-Konto mit dem Signierschlüssel PowerShell 7.2 oder neuer in x64 verwenden. Der folgende Ablauf schreibt nur lokale Dateien in einen neuen Ordner.
+
+```powershell
+$version = (Get-Item ./target/release/rift.exe).VersionInfo.FileVersion
+$dest = New-Item -ItemType Directory -Path "./artifacts/v$version"
+./New-RiftUpdate.ps1 -Exe ./target/release/rift.exe -OutDir $dest.FullName
+$test = Start-Process ./target/release/rift.exe -ArgumentList @('--verify-update', ('"' + $dest.FullName + '"')) -WindowStyle Hidden -Wait -PassThru
+if ($test.ExitCode -ne 0) { throw 'Signaturprüfung fehlgeschlagen' }
+```
+
+3. Für eine spätere Freigabe müssen `Rift-X.Y.Z-windows-x64.exe` und `Rift-X.Y.Z-windows-x64.json` gemeinsam am Release `vX.Y.Z` hängen. Erst beide Dateien an den Entwurf anhängen, danach das getestete Release als neueste stabile Version veröffentlichen. Der Vorgang oben veröffentlicht nichts. Die normalen Portable- und Compact-Archive dienen weiterhin der Erstinstallation.
+
+Der Prüfschlüssel steht in `update-public.hex`. Der Signierschlüssel bleibt nicht exportierbar im Windows-Benutzerkonto. Das Skript nutzt Windows CNG und ECDSA P-256 mit SHA-256. Die Signatur bindet Repository, Plattform, Version, Länge, EXE-Hash und den Hash von `capture.sha256`. Die Signatur gilt für den Rift-Updater. Windows erhält dadurch keine Authenticode-Signatur. `-InitializeKey` ist einzig für das erstmalige Einrichten einer Vertrauenskette ohne vorhandene Schlüsseldatei gedacht. Geht das ursprüngliche Windows-Profil verloren, erfordert ein Wechsel des Prüfschlüssels eine manuell verteilte vertrauenswürdige Version.
+
+Rift lädt höchstens 32 MiB Programmcode und prüft das Paket im Speicher. Bei geänderten Aufnahmebibliotheken fordert Rift ein vollständiges Paket an. Erst beim tatsächlichen Beenden, nachdem Speicher- und Exportaufträge beendet sind, schreibt Rift die neue EXE in denselben Ordner, prüft den Inhalt erneut und wechselt den Dateinamen in einem Schritt. Das erfordert einen beschreibbaren Ordner mit Unterstützung für Hardlinks und Windows-Dateiersetzung, etwa auf NTFS. `Rift-X.Y.Z.bak` enthält die vorherige EXE. Für eine manuelle Rückkehr Rift ganz beenden, die aktuelle EXE beiseitelegen und die Sicherung als `Rift.exe` zurückkopieren. Die App aktualisiert ausschließlich die EXE. Quellcode, Dokumentation und Zusatzprogramme im entpackten Ordner bleiben auf dem vorherigen Stand.
+
+Für einen reinen Verbindungstest unterstützt die EXE `--check-updates`. Die Ausgabe enthält `no-release`, `current` oder `available X.Y.Z`. Fehler ergeben Exitcode 1. `--verify-update <Ordner>` prüft die signierten lokalen Dateien der eigenen Version. Beide Befehle starten keine Aufnahme und ändern keine Installation.
 
 ## Videobitrate und Größenprognose
 
@@ -119,6 +147,8 @@ Eine Monitoraufnahme kann sichtbare Overlays und Benachrichtigungen enthalten. D
 | `export.rs` | Schnitt, 9:16, Dateigrößenbudget, Lautstärke und Zeitversatz |
 | `library.rs` | Index, Vorschaubilder, Favoriten, Spielzuordnung, Titel und Papierkorb |
 | `system.rs` | Tray, optionaler Windows-Autostart, Hotkeys, Zwischenablage und Windows-Prozessgruppe |
+| `update.rs`, `update_http.rs`, `update_verify.rs`, `update_install.rs` | Release-Auswahl, Abruf, Signaturprüfung und Dateiaustausch |
+| `New-RiftUpdate.ps1`, `update-public.hex` | Lokale Paketsignatur und öffentlicher Prüfschlüssel |
 | `view.rs` | Lokales WebView2-Protokoll, Byte-Bereiche, Bildleiste und Hörproben |
 | `index.html`, `rift.css`, `studio.js`, `setup.html`, `english.js` | Eingebettete Oberfläche, Ersteinrichtung und englische Texte |
 | `verify24.rs` | Bewegung und Standbilder im kodierten Puffer prüfen |

@@ -14,10 +14,13 @@
    ok(welcome.open,'First launch setup');
    $('en').click();ok($('wTitle').textContent==='Welcome to Rift','English setup');
    $('de').click();ok($('wTitle').textContent.includes('Willkommen'),'German setup');
+   ok($('wUpdates').checked&&$('wUpdateLabel').textContent.includes('GitHub'),'First launch offers automatic updates');
+   $('wUpdates').click();
    $('en').click();$('setupSave').click();
    await wait(()=>!welcome.open&&statusData.cfg.onboarded&&statusData.cfg.lang=='en','Setup saved');
    await wait(()=>document.documentElement.lang=='en','English activated');
    ok(welcome.getBoundingClientRect().width==0,'Setup closed');
+   ok(!statusData.cfg.auto_update,'Setup opt-out saved');
  }else{
    ok(!welcome.open,'Setup skipped after restart')
  }
@@ -69,6 +72,22 @@
  $('ruleSource').value='cs2.exe';$('ruleBlock').click();await wait(()=>statusData.cfg.blocked.includes('cs2.exe'),'Block game');
  rule(0,'cs2.exe');await wait(()=>!statusData.cfg.blocked.length,'Remove exclusion');
  go('settings');size();
+ ok(!statusData.update.enabled&&$('updateButton').disabled,'No GitHub traffic in test mode');
+ const updateState=statusData;
+ const updateCase=status=>updatePanel({...updateState,update:{status,enabled:true,latest:'1.2.3',last:'17:28',size:2000000}});
+ updateCase('empty');
+ ok($('updateStatus').textContent.includes('No release')&&!$('updateButton').disabled,'Empty release list');
+ updateCase('access');
+ ok($('updateStatus').textContent.includes('GitHub CLI')&&$('updatePanel').dataset.tone==='error','Private access prompt');
+ updateCase('downloading');
+ ok($('updateButton').disabled&&$('updateStatus').textContent.includes('1.2.3'),'Download busy state');
+ updateCase('available');
+ ok($('updateButton').textContent==='Download'&&!$('updateDot').hidden,'Optional download');size();
+ updateCase('ready');
+ ok($('updateButton').textContent==='Later'&&$('updateStatus').textContent.includes('Quit'),'Safe install on quit');size();
+ updateCase('invalid');
+ ok($('updatePanel').dataset.tone==='error'&&$('updateStatus').textContent.includes('unchanged')&&$('warn').hidden,'Update failure separate from capture');
+ updatePanel(updateState);
  const typical={...statusData, nativeHeight:1080,cfg:{...statusData.cfg,seconds:120,height:0,mbps:0,fps:30,audio_mode:'discord',mic:true,separate:true}};
  const savedStatus=statusData;
  update(typical);populate(typical.cfg);
@@ -85,8 +104,11 @@
  ok(welcome.open,'Reopen setup');
  $('setupCancel').click();
  ok(!welcome.open,'Cancel without changing settings');
+ const newAuto=!statusData.cfg.auto_update;
+ form.elements.auto_update.click();
+ ok($('updateStatus').textContent.includes('Apply'),'Update preference pending');
  $('length').value='15';$('apply').click();
- await wait(()=>page=='home'&&statusData.cfg.seconds==15,'Settings saved');
+ await wait(()=>page=='home'&&statusData.cfg.seconds==15&&statusData.cfg.auto_update===newAuto,'Settings saved');
  $('start').click();
  await wait(()=>statusData.duration>=2.2,'Buffer reached 2.2 s');
  out.first=statusData.first;

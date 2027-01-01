@@ -18,7 +18,8 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') {throw 'Expected versioned release'}
 $common = [Collections.Generic.List[string]]::new()
 foreach ($item in @('Rift.exe','Anleitung.md','Fortschritt.md','Quellcode/README.md','Quellcode/TESTS.md',
     'Quellcode/Prepare-CaptureRuntime.ps1','Quellcode/Pack-Rift.ps1','Quellcode/build.rs',
-    'Quellcode/Cargo.lock','Quellcode/Cargo.toml','Quellcode/capture.sha256')) {
+    'Quellcode/Cargo.lock','Quellcode/Cargo.toml','Quellcode/capture.sha256',
+    'Quellcode/update-public.hex','Quellcode/New-RiftUpdate.ps1')) {
     $common.Add($item)
 }
 foreach($file in Get-ChildItem -LiteralPath (Join-Path $Root 'Quellcode/src') -File | Sort-Object Name) {

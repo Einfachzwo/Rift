@@ -21,8 +21,9 @@ body:not(.ready){visibility:hidden}
 .wfields{display:grid;grid-template-columns:1fr 1fr;gap:13px 15px}
 .wfields label{color:#c6c7d1;font-size:12px;font-weight:550;min-width:0}
 .wfields select{display:block;color:white;width:100%;margin-top:5px;min-height:36px}
-#wAudio{margin:20px 0 18px;padding:12px 0 0;gap:17px;border-top:1px solid var(--line);font-size:13px;font-weight:570}
+#wAudio{margin:20px 0 18px;padding:12px 0 0;gap:12px 17px;border-top:1px solid var(--line);font-size:13px;font-weight:570;flex-wrap:wrap}
 #wAudio label{justify-content:space-between;flex:1}
+#wAudio label:last-child{flex-basis:100%}
 #setupSave{padding:12px 20px;flex:1}
 #setupError{font-size:12px;color:#ffaea1;margin-bottom:11px}
 #setupNote{font-size:12px;color:var(--muted);margin:0 0 17px}
@@ -48,6 +49,7 @@ body:not(.ready){visibility:hidden}
 <div class="line" id="wAudio">
 <label class="row"><span id="wSys"></span><input id="wDesktop" type="checkbox"></label>
 <label class="row"><span id="wMicLabel"></span><input id="wMic" type="checkbox"></label>
+<label class="row"><span id="wUpdateLabel"></span><input id="wUpdates" type="checkbox"></label>
 </div>
 <div id="setupNote"></div>
 <div id="setupError" hidden></div>
@@ -57,6 +59,7 @@ body:not(.ready){visibility:hidden}
 let setupLang='de',setupPending=false;
 const welcome=$('welcome');
 const copyDE={
+ wUpdateLabel:'Automatische Updates über GitHub',
  wTitle:'Willkommen bei Rift',wIntro:'Öffne dein Spiel. Ein Tastendruck speichert den Clip.',
  wLocal:'Lokal auf deinem PC',wPrivacy:'Bereit, sobald du spielst.',wDescription:'Rift puffert dein Spiel automatisch. Im Vollbild kann der Spielmonitor mit sichtbaren Hinweisen und Overlays aufgenommen werden.',
  wScreen:'Audio',wFPS:'Bildrate',wDuration:'Clip-Länge',wShortcut:'Clip speichern mit',
@@ -64,6 +67,7 @@ const copyDE={
  setupCancel:'Abbrechen',wFinish:'Einrichtung abschließen'
 };
 const copyEN={
+ wUpdateLabel:'Automatic updates via GitHub',
  wTitle:'Welcome to Rift',wIntro:'Open your game. Save a clip with one key press.',
  wLocal:'Stored on this PC',wPrivacy:'Ready when you play.',wDescription:'Rift automatically buffers your game. In fullscreen, it may capture the game display including visible notifications and overlays.',
  wScreen:'Audio',wFPS:'Frame rate',wDuration:'Clip length',wShortcut:'Save clip with',
@@ -97,7 +101,7 @@ function openSetup(){
  opts('wTime',[15,30,45,60,90,120],n=>n+' s');
  opts('wKey',[5,6,7,8,9,10,11],n=>'F'+n);
  $('wDisplay').replaceChildren();$('wTime').value=cfg.seconds;$('wRate').value=cfg.fps;$('wKey').value=cfg.key;
- $('wDesktop').checked=cfg.login;$('wMic').checked=cfg.mic;
+ $('wDesktop').checked=cfg.login;$('wMic').checked=cfg.mic;$('wUpdates').checked=cfg.auto_update;
  show('setupCancel',cfg.onboarded);show('setupError',false);
  locale(cfg.lang);welcome.showModal()
 }
@@ -108,6 +112,7 @@ $('setupAgain').onclick=openSetup;
 $('setupSave').onclick=()=>{
  const cfg={...statusData.cfg,onboarded:true,lang:setupLang,fps:+$('wRate').value,audio_mode:$('wDisplay').value,login:$('wDesktop').checked,seconds:+$('wTime').value,key:+$('wKey').value,mic:$('wMic').checked};
  cfg.desktop=cfg.audio_mode=='pc';cfg.app_mode=cfg.audio_mode=='custom';if(cfg.audio_mode!==statusData.cfg.audio_mode){cfg.names[0]='';cfg.names[1]='';cfg.gains[0]=100;cfg.gains[1]=100}
+ cfg.auto_update=$('wUpdates').checked;
  setupPending=true;cmd('settings',{cfg})
 };
 function completeSetup(cfg){

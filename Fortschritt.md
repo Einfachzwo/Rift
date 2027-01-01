@@ -1,4 +1,13 @@
-# Rift 0.3.0 · Kleinere Aufnahmen und neuer Clip-Editor
+# Rift 0.3.1 · Signierte Updates über GitHub
+
+- [x] Stabile Releases im privaten Repository mit der lokalen GitHub-CLI-Anmeldung prüfen
+- [x] Automatische Prüfung im Leerlauf, manuelle Suche und Opt-out im Setup und in den Einstellungen
+- [x] Signierte EXE und Prüfdatei lokal erzeugen und gegen den eingebauten öffentlichen Schlüssel prüfen
+- [x] Manipulierte Downloads, vorläufige Versionen und inkompatible Aufnahmebibliotheken ablehnen
+- [x] Austausch beim Beenden mit einer temporären Kopie unter Windows testen und die vorherige EXE sichern
+- [x] 0.3.1 lokal starten, den GitHub-Abruf in der App prüfen und unveränderte Clips und Einstellungen bestätigen
+
+## Rift 0.3.0 · Kleinere Aufnahmen und neuer Clip-Editor
 
 - [x] Alte Videobitrate mit den tatsächlichen Streamwerten abgleichen
 - [x] Auflösung und FPS für die automatische Videobitrate verwenden

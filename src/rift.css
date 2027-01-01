@@ -342,6 +342,26 @@ body[data-page=edit] .note{margin:8px 0}
 .titleline.first h2{display:none}
 .titleline.first .link{margin:0 9px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:var(--space);align-items:start}
+.panel.updatePanel{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:15px 20px}
+.updateMark{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#2c2549;color:var(--accent)}
+.updateMark svg{width:20px;height:20px}
+.updateCopy strong{font-weight:650;font-size:14px}
+#updateLast{font-size:11px;color:#a6a7bb;font-variant-numeric:tabular-nums}
+#updateStatus{display:block;line-height:1.45;margin-top:3px}
+#updateToggle{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:550;cursor:pointer}
+#updateButton{min-width:115px;padding:0 12px}
+#updateDot{width:7px;height:7px;border-radius:50%;background:#52dfb6}
+.updatePanel[data-tone="good"] .updateMark{color:#52dfb6;background:#18332f}
+.updatePanel[data-tone="error"] .updateMark{color:#ff979a;background:#3c222d}
+.updatePanel[data-tone="error"] #updateStatus{color:#ffb5b7}
+.updatePanel[data-tone="busy"] svg{animation:updateSpin 1.4s linear infinite}
+@keyframes updateSpin{to{transform:rotate(360deg)}}
+@media(max-width:980px){
+ .panel.updatePanel{grid-template-columns:minmax(0,1fr) auto auto;gap:11px;padding:13px 15px}
+ .updateMark{display:none}
+ .updateCopy .row{flex-wrap:wrap;gap:1px 9px}
+}
+@media(prefers-reduced-motion:reduce){.updatePanel[data-tone="busy"] svg{animation:none}}
 .panel{display:block;min-width:0;padding:19px 21px 13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .panel h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .panel h3 svg{color:var(--accent)}

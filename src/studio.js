@@ -81,7 +81,7 @@ artwork();
 const L=(de,en)=>document.documentElement.lang==='en'?en:de;
 let resetSettings=false,statusData=null, page='home', previous='home', library=[], filter='all', current=null, tToast, seeking=false,from=0,to=0,duration=0;
 const video=$('video'),form=$('config');
-const defaults={audio_mode:"game",alerts:true,background:true,login:false,seconds:30,display:0,height:0,fps:60,rate_version:1,mbps:0,cursor:true,mic:false,desktop:true,copy:false,sound:false,key:8};
+const defaults={audio_mode:"game",alerts:true,auto_update:true,background:true,login:false,seconds:30,display:0,height:0,fps:60,rate_version:1,mbps:0,cursor:true,mic:false,desktop:true,copy:false,sound:false,key:8};
 const cmd=(op,params={})=>window.ipc.postMessage(JSON.stringify({op,...params}));
 function toast(text,err=false){
  clearTimeout(tToast);const el=$('toast');el.hidden=false;el.classList.toggle('bad',err);
@@ -95,6 +95,46 @@ opts('shortcut',[5,6,7,8,9,10,11],n=>'F'+n);
 for(const k of ['sysLevel','micLevel'])$(k).innerHTML='<i></i>'.repeat(12);
 function text(id,str){if(document.documentElement.lang==='en')str=window.enText(str);const el=$(id);if(el.textContent!==str)el.textContent=str}
 function show(id,on){$(id).hidden=!on}
+
+function updatePanel(d){
+ const u=d.update;
+ if(!u)return;
+ const s=u.status,ver='v'+u.latest,ready=s==='ready',available=s==='available',busy=s==='checking'||s==='downloading';
+ const pending=form.elements.auto_update.checked!==d.cfg.auto_update;
+ const next=L('Das Update wird beim Beenden installiert.','The update installs when you quit.');
+ const messages={
+  idle:d.cfg.auto_update?L('Rift prüft GitHub im Leerlauf und installiert signierte Updates beim Beenden.','Rift checks GitHub when idle and installs signed updates on quit.'):L('Automatische Updates sind aus. Du kannst jederzeit manuell prüfen.','Automatic updates are off. You can still check manually.'),
+  checking:L('Suche auf GitHub nach Updates …','Checking GitHub for updates…'),
+  empty:L('Auf GitHub ist noch kein Release veröffentlicht.','No release has been published on GitHub yet.'),
+  current:L('Du hast die aktuelle Version.','You’re up to date.'),
+  available:ver+' · '+(u.size/1e6).toFixed(1)+' MB · '+next,
+  downloading:L('Lade und prüfe ','Downloading and verifying ')+ver+' …',
+  ready:ver+L(' geprüft. Zum Installieren im Tray „Beenden“ wählen.',' verified. Select Quit in the tray to install.'),
+  access:L('Privates Repo. Melde dich über GitHub CLI mit einem freigeschalteten Konto an.','Private repo. Sign in to GitHub CLI with an account that has access.'),
+  offline:L('GitHub ist nicht erreichbar. Probiere es später erneut.','GitHub is unreachable. Try again later.'),
+  limit:L('GitHub lässt gerade keine weiteren Anfragen zu. Versuche es später.','GitHub request limit reached. Try again later.'),
+  incomplete:L('Im Release fehlen die Update-Dateien.','The release is missing its update files.'),
+  invalid:L('Update konnte nicht verifiziert werden. Deine Version bleibt erhalten.','Update verification failed. Your version is unchanged.'),
+  runtime:L('Neue Aufnahmebibliotheken erforderlich. Bitte das vollständige Paket verwenden.','New capture libraries required. Use the full package for this version.'),
+  install:L('Installation fehlgeschlagen. Prüfe die Schreibrechte im Rift-Ordner.','Installation failed. Check write access to your Rift folder.')
+ };
+ const tone=busy?'busy':ready||s==='current'?'good':['idle','empty','available'].includes(s)?'normal':'error';
+ if($('updatePanel').dataset.tone!==tone)$('updatePanel').dataset.tone=tone;
+ text('updateTitle','Rift v'+d.version+' · Updates');
+ text('updateLast',u.last&&!busy?L('Geprüft ','Checked ')+u.last:'');
+ text('updateStatus',pending?L('Mit „Übernehmen“ wird die Änderung gespeichert.','Select Apply to save this change.'):messages[s]||messages.invalid);
+ text('updateAuto',L('Automatisch','Automatic'));
+ text('updateButton',ready?L('Später','Later'):available?L('Update laden','Download'):L('Jetzt prüfen','Check now'));
+ $('updateButton').disabled=busy||!u.enabled||pending;
+ $('updateButton').title=!u.enabled?L('Im Testmodus deaktiviert','Disabled in test mode'):ready?L('Diese Installation verschieben','Postpone this installation'):'';
+ show('updateDot',ready||available);
+ $('updateDot').title=ready?L('Update bereit','Update ready'):L('Update verfügbar','Update available')
+}
+$('updateButton').onclick=()=>{
+ const state=statusData?.update?.status;
+ cmd(state==='ready'?'skip_update':state==='available'?'prepare_update':'check_update')
+};
+form.elements.auto_update.onchange=()=>updatePanel(statusData);
 
 // The Rust recorder also sends the rate table used to start a new session.
 function autoRate(c){
@@ -118,7 +158,8 @@ function populate(cfg){
  const count=Math.max(statusData?.displays||1,cfg.display+1);
  opts('displays',Array.from({length:Math.min(count,8)},(_,i)=>i),n=>'Bildschirm '+(n+1));
  for(const field of form.elements)if(field.name){if(field.type=='checkbox')field.checked=cfg[field.name];else field.value=cfg[field.name]}
- budget()
+ budget();
+ if(statusData)updatePanel(statusData)
 }
 form.onchange=budget; form.onsubmit=e=>e.preventDefault();
 $('apply').onclick=()=>{
@@ -286,6 +327,7 @@ function update(d){
   $('setupAgain').disabled=d.active;
   if(page=='mixer')drawMixer()
  }
+ if(first||changed||page==='settings'||!$('updateDot').hidden||d.update?.status==='ready'||d.update?.status==='available')updatePanel(d);
  mixerStatus(d);
  renderCapture(d);
  const title=d.demo?L('Testmodus','Test mode'):d.paused?L('Aufnahme pausiert','Capture paused'):d.game||(d.active?L('Bildschirm ','Display ')+(c.display+1):L('Warte auf ein Spiel','Waiting for a game'));
